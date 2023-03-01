@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import AsyncCreatableSelect from "react-select/async-creatable";
 
-import type { Tab } from "~types";
+import type { LinkFormData, Tab } from "~types";
 
 import { getAllTags, getAllTopics } from "../api";
 
@@ -10,6 +11,8 @@ export default function LinkForm() {
   const [isSavingLink, setIsSavingLink] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+
+  const { register, control, handleSubmit } = useForm<LinkFormData>();
 
   const topicLoadOptions = (inputValue: string) => getAllTopics(inputValue);
   const tagLoadOptions = (inputValue: string) => getAllTags(inputValue);
@@ -28,34 +31,30 @@ export default function LinkForm() {
     getCurrentTab();
   }, []);
 
-  function saveLink(event) {
-    event.preventDefault();
-
+  const submitLink = handleSubmit(async (data) => {
     const link = {
       title: currentTab.title,
       url: currentTab.url,
-      topic: event.target.topic.value,
-      tag: event.target.tag.value,
-      openCount: 0,
-      createdOn: Date.now(),
-      lastOpenedOn: Date.now()
+      topic: data.topic.value,
+      tags: data.linkTags.map((tag) => tag.value)
     };
 
-    try {
-      setIsSavingLink(true);
-      saveLink(link);
-      setIsSavingLink(false);
-      setSuccessMessage("link saved successfully");
-    } catch (error) {
-      console.log("error while saving link");
-      setIsSavingLink(false);
-      setErrorMessage("error while saving link");
-    }
-  }
+    console.log("link: ", link);
+
+    // try {
+    //   setIsSavingLink(true);
+    //   saveLink(link);
+    //   setIsSavingLink(false);
+    //   setSuccessMessage("link saved successfully");
+    // } catch (error) {
+    //   setIsSavingLink(false);
+    //   setErrorMessage("error while saving link");
+    // }
+  });
 
   return (
     <>
-      <form className="mt-4 flex flex-col space-y-4" onSubmit={saveLink}>
+      <form className="mt-4 flex flex-col space-y-4" onSubmit={submitLink}>
         <p className="text-sm font-bold text-gray-600">Save the current link</p>
         {currentTab && (
           <div className="space-y-2">
@@ -65,24 +64,34 @@ export default function LinkForm() {
             <p className="w-32 font-mono text-xs">{currentTab.url}</p>
           </div>
         )}
-        <div className="flex space-x-4">
-          {/* <input
-          type="text"
-          placeholder="Enter topic"
-          className="rounded-sm border border-gray-500 px-2 py-1
-          outline-none focus:border-2 focus:border-blue-500"
-        /> */}
-          <AsyncCreatableSelect
-            loadOptions={topicLoadOptions}
-            placeholder="Enter topic"
-            className="flex-1"
+        <div className="flex flex-col space-y-2">
+          <Controller
             name="topic"
+            control={control}
+            render={({ field }) => (
+              <AsyncCreatableSelect
+                {...field}
+                loadOptions={topicLoadOptions}
+                placeholder="Enter topic"
+                className="flex-1"
+                name="topic"
+              />
+            )}
           />
-          <AsyncCreatableSelect
-            placeholder="Enter tag"
-            loadOptions={tagLoadOptions}
-            className="flex-1"
-            name="tag"
+
+          <Controller
+            name="linkTags"
+            control={control}
+            render={({ field }) => (
+              <AsyncCreatableSelect
+                {...field}
+                placeholder="Enter tags"
+                loadOptions={tagLoadOptions}
+                className="flex-1"
+                name="tag"
+                isMulti
+              />
+            )}
           />
         </div>
         <button

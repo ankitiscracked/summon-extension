@@ -1,9 +1,10 @@
+import { z } from "zod";
+
 export interface LinkPayload {
   title: string;
   url: string;
   topic?: string;
-  tag?: string;
-  note?: string;
+  tags?: string[];
 }
 
 export interface Link {
@@ -29,7 +30,7 @@ export interface SessionLinkBundle {
 
 export interface SessionPayload {
   title: string;
-  tag?: string;
+  tags?: string[];
   note?: string;
   tabGroups?: SessionTabGroup[];
   linkBundles?: SessionLinkBundle[];
@@ -47,14 +48,53 @@ export interface APIResult {
   errorMessage?: string;
 }
 
-export interface SessionFormData {
-  sessionTitle: string;
-  sessionTag?: string;
-  sessionNote?: string;
-  saveMiscLinks: boolean;
-  tabGroupIds?: number[];
-  linkBundleHostnames?: string[];
+type Tag = { label: string; value: string };
+
+const TagSchema = z.object({
+  label: z.string(),
+  value: z.string()
+});
+
+export interface LinkFormData {
+  topic: Tag;
+  linkTags: Tag[];
 }
+
+// export interface SessionFormData {
+//   sessionTitle: string;
+//   sessionTags?: Tag[];
+//   sessionNote?: string;
+//   saveMiscLinks: boolean;
+//   tabGroupIds?: number[];
+//   linkBundleHostnames?: string[];
+// }
+
+export const sessionFormSchema = z
+  .object({
+    sessionTitle: z
+      .string()
+      .min(3, { message: "Session title is required" })
+      .max(25),
+    sessionTags: z
+      .array(TagSchema)
+      .max(2, { message: "Upto 2 tags are allowed" })
+      .optional(),
+    sessionNote: z.string().max(400).optional(),
+    saveMiscLinks: z.boolean().optional(),
+    tabGroupIds: z.number().array().optional(),
+    linkBundleHostnames: z.string().array().optional()
+  })
+  .refine(
+    (data) =>
+      !!data.saveMiscLinks || !!data.tabGroupIds || !!data.linkBundleHostnames,
+    {
+      path: ["saveMiscLinks"],
+      message:
+        "Atleast one of the tab groups, link bundles or remaining links is required for a valid session"
+    }
+  );
+
+export type SessionFormData = z.infer<typeof sessionFormSchema>;
 
 export interface TabsByGroupId {
   [groupId: number]: Tab[];

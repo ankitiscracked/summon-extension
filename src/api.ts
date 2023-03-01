@@ -14,9 +14,7 @@ export const getAllTopics = async (inputValue: string) => {
       const topics = (await response.json()) as string[];
       options = topics?.map((topic) => ({ label: topic, value: topic }));
     }
-  } catch (error) {
-    console.log("error while fetching topics");
-  }
+  } catch (error) {}
 
   return options;
 };
@@ -30,9 +28,7 @@ export const getAllTags = async (inputValue: string) => {
       const tags = (await response.json()) as string[];
       options = tags?.map((tag) => ({ label: tag, value: tag }));
     }
-  } catch (error) {
-    console.log("error while fetching tags");
-  }
+  } catch (error) {}
 
   return options;
 };
@@ -53,7 +49,7 @@ export const saveLink = async (link: LinkPayload) => {
 export const saveSession = async (session: SessionPayload) => {
   let result = <APIResult>{};
   try {
-    const response = await axios.post(`${SUMMON_API_BASE}/sessions}`, session);
+    const response = await axios.post(`${SUMMON_API_BASE}/sess`, session);
     response.status >= 200 && response.status <= 209
       ? (result.successMessage = response.data)
       : (result.errorMessage = response.data);

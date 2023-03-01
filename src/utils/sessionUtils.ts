@@ -59,8 +59,11 @@ export const getMiscLinks = async (
 
   const miscLinks = ungroupedTabs
     .filter((tab) => {
-      let url = new URL(tab.url);
-      return !formData.linkBundleHostnames.includes(url.hostname);
+      if (formData.linkBundleHostnames) {
+        let url = new URL(tab.url);
+        return !formData.linkBundleHostnames.includes(url.hostname);
+      }
+      return true;
     })
     ?.map((tab) => ({
       title: tab.title,
@@ -75,7 +78,10 @@ export const getMiscLinks = async (
 export const getSessionPayload = async (formData: SessionFormData) => {
   const paylaod = {} as SessionPayload;
   paylaod.title = formData.sessionTitle;
-  paylaod.tag = formData.sessionTag;
+
+  if (formData.sessionNote) payload.note = formData.sessionNote;
+  if (formData.sessionTags)
+    paylaod.tags = formData.sessionTags.map((tag) => tag.value);
 
   if (formData.tabGroupIds) {
     paylaod.tabGroups = await getSessionTabGroups(formData);

@@ -1,25 +1,34 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { saveSession } from "~api";
-import type { SessionFormData } from "~types";
+import { SessionFormData, sessionFormSchema } from "~types";
 import { getSessionPayload } from "~utils/sessionUtils";
 import LinkBundles from "./LinkBundles";
 import SessionDetails from "./SessionDetails";
 import TabGroups from "./TabGroups";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 export default function SessionForm() {
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
-  const { register, control, handleSubmit } = useForm<SessionFormData>();
+  const {
+    register,
+    control,
+    handleSubmit,
+    formState: { errors }
+  } = useForm<SessionFormData>({ resolver: zodResolver(sessionFormSchema) });
 
   const submitSession = handleSubmit(async (data) => {
     const sessionPayload = await getSessionPayload(data);
-    const result = await saveSession(sessionPayload);
-    result.successMessage
-      ? setSuccessMessage(result.successMessage)
-      : setErrorMessage(result.errorMessage);
+
+    console.log("session paylaod: ", sessionPayload);
+    // const result = await saveSession(sessionPayload);
+    // result.successMessage
+    //   ? setSuccessMessage(result.successMessage)
+    //   : setErrorMessage(result.errorMessage);
   });
+
+  console.log("errors: ", errors);
 
   return (
     <div>
@@ -37,8 +46,13 @@ export default function SessionForm() {
           <input type="checkbox" {...register("saveMiscLinks")} />
           <label htmlFor="miscLinksCheckbox">Choose all remaining links</label>
         </div>
+        {errors.saveMiscLinks && (
+          <p className="font-semibold text-red-500">
+            {errors.saveMiscLinks.message}
+          </p>
+        )}
 
-        <SessionDetails register={register} control={control} />
+        <SessionDetails register={register} control={control} errors={errors} />
 
         <button
           type="submit"
@@ -48,14 +62,16 @@ export default function SessionForm() {
         </button>
       </form>
 
-      <div>
+      <div className="mt-4">
         {successMessage && (
-          <p className="text-sm font-semibold font-green-500">
-            {successMessage}
+          <p className="text-sm font-semibold text-green-400">
+            ✅ {successMessage}
           </p>
         )}
         {errorMessage && (
-          <p className="text-sm font-semibold font-red-500">{errorMessage}</p>
+          <p className="text-sm font-semibold text-red-400">
+            ❌ {errorMessage}
+          </p>
         )}
       </div>
     </div>
