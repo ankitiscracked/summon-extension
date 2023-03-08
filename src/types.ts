@@ -55,19 +55,20 @@ const TagSchema = z.object({
   value: z.string()
 });
 
-export interface LinkFormData {
-  topic: Tag;
-  linkTags: Tag[];
-}
+const TopicSchema = z.object({
+  label: z.string(),
+  value: z.string()
+});
 
-// export interface SessionFormData {
-//   sessionTitle: string;
-//   sessionTags?: Tag[];
-//   sessionNote?: string;
-//   saveMiscLinks: boolean;
-//   tabGroupIds?: number[];
-//   linkBundleHostnames?: string[];
-// }
+export const linkFormSchema = z.object({
+  linkTopic: TopicSchema.optional(),
+  linkTags: z
+    .array(TopicSchema)
+    .max(5, { message: "Upto 5 tags are allowed" })
+    .optional()
+});
+
+export type LinkFormData = z.infer<typeof linkFormSchema>;
 
 export const sessionFormSchema = z
   .object({
@@ -77,16 +78,18 @@ export const sessionFormSchema = z
       .max(25),
     sessionTags: z
       .array(TagSchema)
-      .max(2, { message: "Upto 2 tags are allowed" })
+      .max(5, { message: "Upto 5 tags are allowed" })
       .optional(),
     sessionNote: z.string().max(400).optional(),
     saveMiscLinks: z.boolean().optional(),
-    tabGroupIds: z.number().array().optional(),
-    linkBundleHostnames: z.string().array().optional()
+    checkedTabGroups: z.number().array().optional(),
+    checkedLinkBundles: z.string().array().optional()
   })
   .refine(
     (data) =>
-      !!data.saveMiscLinks || !!data.tabGroupIds || !!data.linkBundleHostnames,
+      !!data.saveMiscLinks ||
+      !!data.checkedTabGroups ||
+      !!data.checkedLinkBundles,
     {
       path: ["saveMiscLinks"],
       message:

@@ -2,17 +2,21 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import AsyncCreatableSelect from "react-select/async-creatable";
 
-import type { LinkFormData, Tab } from "~types";
+import { LinkFormData, linkFormSchema, Tab } from "~types";
 
-import { getAllTags, getAllTopics } from "../api";
+import { getAllTags, getAllTopics, saveLink } from "../api";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { getLinkPayload } from "~utils/sessionUtils";
 
 export default function LinkForm() {
   const [currentTab, setCurrentTab] = useState({} as Tab);
-  const [isSavingLink, setIsSavingLink] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [isSavingLink, setIsSavingLink] = useState(false);
 
-  const { register, control, handleSubmit } = useForm<LinkFormData>();
+  const { control, handleSubmit } = useForm<LinkFormData>({
+    resolver: zodResolver(linkFormSchema)
+  });
 
   const topicLoadOptions = (inputValue: string) => getAllTopics(inputValue);
   const tagLoadOptions = (inputValue: string) => getAllTags(inputValue);
@@ -32,24 +36,18 @@ export default function LinkForm() {
   }, []);
 
   const submitLink = handleSubmit(async (data) => {
-    const link = {
-      title: currentTab.title,
-      url: currentTab.url,
-      topic: data.topic.value,
-      tags: data.linkTags.map((tag) => tag.value)
-    };
-
-    console.log("link: ", link);
-
-    // try {
-    //   setIsSavingLink(true);
-    //   saveLink(link);
-    //   setIsSavingLink(false);
-    //   setSuccessMessage("link saved successfully");
-    // } catch (error) {
-    //   setIsSavingLink(false);
-    //   setErrorMessage("error while saving link");
-    // }
+    setIsSavingLink(true);
+    const payload = await getLinkPayload(currentTab, data);
+    console.log("link payload: ", payload);
+    const result = await saveLink(payload);
+    if (result.successMessage) {
+      setErrorMessage("");
+      setSuccessMessage(result.successMessage);
+    } else {
+      setSuccessMessage("");
+      setErrorMessage(result.errorMessage);
+    }
+    setIsSavingLink(false);
   });
 
   return (
@@ -66,7 +64,7 @@ export default function LinkForm() {
         )}
         <div className="flex flex-col space-y-2">
           <Controller
-            name="topic"
+            name="linkTopic"
             control={control}
             render={({ field }) => (
               <AsyncCreatableSelect
@@ -94,22 +92,29 @@ export default function LinkForm() {
             )}
           />
         </div>
-        <button
-          type="submit"
-          className="w-16 rounded-sm border border-gray-500 py-1
-      outline-none focus:ring-1 focus:ring-blue-400 focus:ring-offset-2">
-          {isSavingLink ? "Saving Link..." : "Submit"}
-        </button>
+        <div className="flex space-x-2 items-center">
+          <button
+            type="submit"
+            className="w-16 rounded-sm border border-gray-500 py-1
+          outline-none focus:ring-1 focus:ring-blue-400 focus:ring-offset-2">
+            Submit
+          </button>
+          {isSavingLink && <p>Saving Link...</p>}
+        </div>
       </form>
 
-      {errorMessage && (
-        <p className="p-2 text-sm font-semibold text-red-500">{errorMessage}</p>
-      )}
-      {successMessage && (
-        <p className="p-2 text-sm font-semibold text-green-500">
-          {successMessage}
-        </p>
-      )}
+      <div className="mt-4">
+        {successMessage && (
+          <p className="text-sm font-semibold text-green-400">
+            ✅ {successMessage}
+          </p>
+        )}
+        {errorMessage && (
+          <p className="text-sm font-semibold text-red-400">
+            ❌ {errorMessage}
+          </p>
+        )}
+      </div>
     </>
   );
 }

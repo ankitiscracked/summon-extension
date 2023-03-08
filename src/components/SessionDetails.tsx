@@ -1,13 +1,7 @@
+import { Controller } from "react-hook-form";
 import AsyncCreatableSelect from "react-select/async-creatable";
-import {
-  Control,
-  Controller,
-  FieldErrors,
-  UseFormRegister
-} from "react-hook-form";
 
 import { getAllTags } from "../api";
-import type { SessionFormData } from "~types";
 
 export default function SessionDetails({ register, control, errors }) {
   const tagLoadOptions = (inputValue: string) => getAllTags(inputValue);

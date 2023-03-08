@@ -6,11 +6,12 @@ import LinkBundles from "./LinkBundles";
 import SessionDetails from "./SessionDetails";
 import TabGroups from "./TabGroups";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { saveSession } from "~api";
 
 export default function SessionForm() {
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-
+  const [isSessionSaving, setIsSessionSaving] = useState(false);
   const {
     register,
     control,
@@ -19,16 +20,20 @@ export default function SessionForm() {
   } = useForm<SessionFormData>({ resolver: zodResolver(sessionFormSchema) });
 
   const submitSession = handleSubmit(async (data) => {
-    const sessionPayload = await getSessionPayload(data);
-
-    console.log("session paylaod: ", sessionPayload);
-    // const result = await saveSession(sessionPayload);
-    // result.successMessage
-    //   ? setSuccessMessage(result.successMessage)
-    //   : setErrorMessage(result.errorMessage);
+    setIsSessionSaving(true);
+    const payload = await getSessionPayload(data);
+    const result = await saveSession(payload);
+    if (result.successMessage) {
+      setErrorMessage("");
+      setSuccessMessage(result.successMessage);
+    } else {
+      setSuccessMessage("");
+      setErrorMessage(result.errorMessage);
+    }
+    setIsSessionSaving(false);
   });
 
-  console.log("errors: ", errors);
+  console.log("validation errors: ", errors);
 
   return (
     <div>
@@ -53,13 +58,15 @@ export default function SessionForm() {
         )}
 
         <SessionDetails register={register} control={control} errors={errors} />
-
-        <button
-          type="submit"
-          className="w-16 rounded-sm border border-gray-500 py-1
+        <div className="flex space-x-2">
+          <button
+            type="submit"
+            className="w-16 rounded-sm border border-gray-500 py-1
       outline-none focus:ring-1 focus:ring-blue-400 focus:ring-offset-2">
-          Submit
-        </button>
+            Submit
+          </button>
+          {isSessionSaving && <p>Saving Session...</p>}
+        </div>
       </form>
 
       <div className="mt-4">

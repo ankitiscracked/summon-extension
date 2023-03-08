@@ -5,10 +5,10 @@ import type {
   TabsByHostName
 } from "~types";
 
-let tabGroups = [] as TabGroup[];
-let tabsGroupedByIds = {} as TabsByGroupId;
-let tabGroupsByIds = {} as TabGroupById;
-let tabGroupsByHostName = {} as TabsByHostName;
+let tabGroups: TabGroup[];
+let tabsGroupedByIds: TabsByGroupId;
+let tabGroupsByIds: TabGroupById;
+let tabGroupsByHostName: TabsByHostName;
 
 export const getTabGroups = async () => {
   if (!tabGroups) {

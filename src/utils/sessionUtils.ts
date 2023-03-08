@@ -1,9 +1,12 @@
 import type {
   Link,
+  LinkPayload,
+  LinkFormData,
   SessionFormData,
   SessionLinkBundle,
   SessionPayload,
-  SessionTabGroup
+  SessionTabGroup,
+  Tab
 } from "~types";
 import {
   getTabGroupsGroupedByIds,
@@ -13,31 +16,33 @@ import {
 
 export const getSessionTabGroups = async (formData: SessionFormData) => {
   const tabGroups = await getTabGroupsGroupedByIds();
-  const tabGroupedByIds = await getTabsGroupedByIds();
-  const sessionTabGroups: SessionTabGroup[] = formData.tabGroupIds.map((id) => {
-    const tabGroup = tabGroups[id];
-    const tabs = tabGroupedByIds[id];
-    return {
-      id: tabGroup.id,
-      title: tabGroup.title,
-      color: tabGroup.color,
-      collapsed: tabGroup.collapsed,
-      windowId: tabGroup.windowId,
-      links: tabs.map((tab) => ({
-        index: tab.index,
-        title: tab.title,
-        url: tab.url,
-        muted: tab.mutedInfo.muted
-      }))
-    };
-  });
+  const tabsGroupedByIds = await getTabsGroupedByIds();
+  const sessionTabGroups: SessionTabGroup[] = formData.checkedTabGroups.map(
+    (id) => {
+      const tabGroup = tabGroups[id];
+      const tabs = tabsGroupedByIds[id];
+      return {
+        id: tabGroup.id,
+        title: tabGroup.title,
+        color: tabGroup.color,
+        collapsed: tabGroup.collapsed,
+        windowId: tabGroup.windowId,
+        links: tabs.map((tab) => ({
+          index: tab.index,
+          title: tab.title,
+          url: tab.url,
+          muted: tab.mutedInfo.muted
+        }))
+      };
+    }
+  );
   return sessionTabGroups;
 };
 
 export const getSessionLinkBundles = async (formData: SessionFormData) => {
   const tabsByHostName = await getTabsGroupedByHostName();
   const sessionLinkBundles: SessionLinkBundle[] =
-    formData.linkBundleHostnames.map((hostname) => {
+    formData.checkedLinkBundles.map((hostname) => {
       const tabs = tabsByHostName[hostname];
       return {
         hostname: hostname,
@@ -59,9 +64,9 @@ export const getMiscLinks = async (
 
   const miscLinks = ungroupedTabs
     .filter((tab) => {
-      if (formData.linkBundleHostnames) {
+      if (formData.checkedLinkBundles) {
         let url = new URL(tab.url);
-        return !formData.linkBundleHostnames.includes(url.hostname);
+        return !formData.checkedLinkBundles.includes(url.hostname);
       }
       return true;
     })
@@ -76,24 +81,36 @@ export const getMiscLinks = async (
 };
 
 export const getSessionPayload = async (formData: SessionFormData) => {
-  const paylaod = {} as SessionPayload;
-  paylaod.title = formData.sessionTitle;
+  const payload = <SessionPayload>{};
+  payload.title = formData.sessionTitle;
 
   if (formData.sessionNote) payload.note = formData.sessionNote;
   if (formData.sessionTags)
-    paylaod.tags = formData.sessionTags.map((tag) => tag.value);
+    payload.tags = formData.sessionTags.map((tag) => tag.value);
 
-  if (formData.tabGroupIds) {
-    paylaod.tabGroups = await getSessionTabGroups(formData);
+  if (formData.checkedTabGroups) {
+    payload.tabGroups = await getSessionTabGroups(formData);
   }
 
-  if (formData.linkBundleHostnames) {
-    paylaod.linkBundles = await getSessionLinkBundles(formData);
+  if (formData.checkedLinkBundles) {
+    payload.linkBundles = await getSessionLinkBundles(formData);
   }
 
   if (formData.saveMiscLinks) {
-    paylaod.miscLinks = await getMiscLinks(formData);
+    payload.miscLinks = await getMiscLinks(formData);
   }
 
-  return paylaod;
+  return payload;
+};
+
+export const getLinkPayload = async (tab: Tab, formData: LinkFormData) => {
+  const payload = <LinkPayload>{};
+
+  payload.title = tab.title;
+  payload.url = tab.url;
+  if (formData.linkTopic) payload.topic = formData.linkTopic.value;
+  if (formData.linkTags)
+    payload.tags = formData.linkTags.map((tag) => tag.value);
+
+  return payload;
 };

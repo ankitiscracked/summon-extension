@@ -36,12 +36,12 @@ export const getAllTags = async (inputValue: string) => {
 export const saveLink = async (link: LinkPayload) => {
   let result = <APIResult>{};
   try {
-    const response = await axios.post(`${SUMMON_API_BASE}/links}`, link);
+    const response = await axios.post(`${SUMMON_API_BASE}/links`, link);
     response.status >= 200 && response.status <= 209
       ? (result.successMessage = "Link saved successfully.")
-      : (result.errorMessage = "Link could not saved due to an error.");
+      : (result.errorMessage = "Link could not be saved due to an error.");
   } catch (error) {
-    result.errorMessage = "Failed to connect to the Summon service.";
+    result.errorMessage = "Link could not be saved due to an error.";
   }
   return result;
 };
@@ -51,10 +51,10 @@ export const saveSession = async (session: SessionPayload) => {
   try {
     const response = await axios.post(`${SUMMON_API_BASE}/sess`, session);
     response.status >= 200 && response.status <= 209
-      ? (result.successMessage = response.data)
-      : (result.errorMessage = response.data);
+      ? (result.successMessage = "Session saved successfully.")
+      : (result.errorMessage = "Session could not be saved due to an error.");
   } catch (error) {
-    result.errorMessage = "Failed to connect to the Summon service.";
+    result.errorMessage = "Session could not be saved due to an error.";
   }
   return result;
 };

@@ -22,14 +22,12 @@ export default function LinkBundles({ control }) {
       <div className="space-y-2">
         {linkBundles.map((hostname, index) => (
           <div key={hostname} className="flex items-center space-x-2">
-            <label htmlFor={`checkedLinkBundles[${index}]`}>
-              <Checkbox
-                control={control}
-                name={`checkedLinkBundles[${index}]`}
-                value={hostname}
-              />
-              {hostname}
-            </label>
+            <Checkbox
+              control={control}
+              name={`checkedLinkBundles[${index}]`}
+              value={hostname}
+            />
+            <label htmlFor={`checkedLinkBundles[${index}]`}>{hostname}</label>
           </div>
         ))}
       </div>
