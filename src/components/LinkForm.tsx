@@ -7,12 +7,15 @@ import { LinkFormData, linkFormSchema, Tab } from "~types";
 import { getAllTags, getAllTopics, saveLink } from "../api";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { getLinkPayload } from "~utils/sessionUtils";
+import LoadingSpinner from "./LoadingSpinner";
+import { useFirebase } from "~utils/hooks";
 
 export default function LinkForm() {
   const [currentTab, setCurrentTab] = useState({} as Tab);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [isSavingLink, setIsSavingLink] = useState(false);
+  const { user } = useFirebase();
 
   const { control, handleSubmit } = useForm<LinkFormData>({
     resolver: zodResolver(linkFormSchema)
@@ -39,7 +42,7 @@ export default function LinkForm() {
     setIsSavingLink(true);
     const payload = await getLinkPayload(currentTab, data);
     console.log("link payload: ", payload);
-    const result = await saveLink(payload);
+    const result = await saveLink(payload, user);
     if (result.successMessage) {
       setErrorMessage("");
       setSuccessMessage(result.successMessage);
@@ -94,12 +97,13 @@ export default function LinkForm() {
         </div>
         <div className="flex space-x-2 items-center">
           <button
+            disabled={!!successMessage}
             type="submit"
             className="w-16 rounded-sm border border-gray-500 py-1
           outline-none focus:ring-1 focus:ring-blue-400 focus:ring-offset-2">
             Submit
           </button>
-          {isSavingLink && <p>Saving Link...</p>}
+          {isSavingLink && <LoadingSpinner />}
         </div>
       </form>
 

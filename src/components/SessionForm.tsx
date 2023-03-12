@@ -7,11 +7,15 @@ import SessionDetails from "./SessionDetails";
 import TabGroups from "./TabGroups";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { saveSession } from "~api";
+import { useFirebase } from "~utils/hooks";
+import LoadingSpinner from "./LoadingSpinner";
 
 export default function SessionForm() {
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [isSessionSaving, setIsSessionSaving] = useState(false);
+  const { user } = useFirebase();
+
   const {
     register,
     control,
@@ -22,7 +26,7 @@ export default function SessionForm() {
   const submitSession = handleSubmit(async (data) => {
     setIsSessionSaving(true);
     const payload = await getSessionPayload(data);
-    const result = await saveSession(payload);
+    const result = await saveSession(payload.user);
     if (result.successMessage) {
       setErrorMessage("");
       setSuccessMessage(result.successMessage);
@@ -60,12 +64,13 @@ export default function SessionForm() {
         <SessionDetails register={register} control={control} errors={errors} />
         <div className="flex space-x-2">
           <button
+            disabled={!!successMessage}
             type="submit"
             className="w-16 rounded-sm border border-gray-500 py-1
       outline-none focus:ring-1 focus:ring-blue-400 focus:ring-offset-2">
             Submit
           </button>
-          {isSessionSaving && <p>Saving Session...</p>}
+          {isSessionSaving && <LoadingSpinner />}
         </div>
       </form>
 

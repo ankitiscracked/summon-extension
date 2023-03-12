@@ -1,4 +1,5 @@
 import axios from "axios";
+import type { User } from "firebase/auth";
 import type { APIResult, LinkPayload, SessionPayload } from "~types";
 
 const SUMMON_API_BASE = "http://localhost:3001";
@@ -33,10 +34,12 @@ export const getAllTags = async (inputValue: string) => {
   return options;
 };
 
-export const saveLink = async (link: LinkPayload) => {
+export const saveLink = async (link: LinkPayload, user: User) => {
   let result = <APIResult>{};
   try {
-    const response = await axios.post(`${SUMMON_API_BASE}/links`, link);
+    const response = await axios.post(`${SUMMON_API_BASE}/links`, link, {
+
+    });
     response.status >= 200 && response.status <= 209
       ? (result.successMessage = "Link saved successfully.")
       : (result.errorMessage = "Link could not be saved due to an error.");
@@ -46,10 +49,12 @@ export const saveLink = async (link: LinkPayload) => {
   return result;
 };
 
-export const saveSession = async (session: SessionPayload) => {
+export const saveSession = async (session: SessionPayload, user: User) => {
   let result = <APIResult>{};
   try {
-    const response = await axios.post(`${SUMMON_API_BASE}/sess`, session);
+    const response = await axios.post(`${SUMMON_API_BASE}/sess`, session, {
+
+    });
     response.status >= 200 && response.status <= 209
       ? (result.successMessage = "Session saved successfully.")
       : (result.errorMessage = "Session could not be saved due to an error.");
