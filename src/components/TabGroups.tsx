@@ -14,7 +14,7 @@ export default function TabGroups({ control }) {
 
   return (
     <div className="flex flex-1 flex-col space-y-2">
-      <p className="font-semibold">Chooose from tab groups</p>
+      <p className="font-semibold text-gray-600">Chooose from tab groups</p>
       <div className="space-y-2">
         {tabGroups.map((group, index) => (
           <div key={group.id} className="flex items-center space-x-2">

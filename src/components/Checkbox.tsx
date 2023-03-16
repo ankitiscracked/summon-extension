@@ -11,7 +11,7 @@ export const Checkbox = (props) => (
           value={props.value}
           checked={field.value === props.value}
           onChange={(event) => {
-            field.onChange(event.target.checked ? props.value : undefined);
+            field.onChange(event.target.checked ? props.value : "");
           }}
         />
       );

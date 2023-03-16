@@ -18,7 +18,7 @@ export default function LinkBundles({ control }) {
 
   return (
     <div className="flex flex-1 flex-col space-y-2">
-      <p className="font-semibold">Choose from Link Bundles</p>
+      <p className="font-semibold text-gray-600">Choose from Link Bundles</p>
       <div className="space-y-2">
         {linkBundles.map((hostname, index) => (
           <div key={hostname} className="flex items-center space-x-2">

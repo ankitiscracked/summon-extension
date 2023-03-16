@@ -15,6 +15,7 @@ setPersistence(auth, browserLocalPersistence);
 export const useFirebase = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [user, setUser] = useState<User>(null);
+  const [loggedOut, setLoggedOut] = useState(false);
 
   const onLogout = async () => {
     setIsLoading(true);
@@ -45,6 +46,9 @@ export const useFirebase = () => {
   useEffect(() => {
     onAuthStateChanged(auth, (user) => {
       setIsLoading(false);
+      if (!user) {
+        setLoggedOut(true);
+      }
       setUser(user);
     });
   }, []);
@@ -53,6 +57,7 @@ export const useFirebase = () => {
     isLoading,
     user,
     onLogin,
-    onLogout
+    onLogout,
+    loggedOut
   };
 };

@@ -88,11 +88,14 @@ export const getSessionPayload = async (formData: SessionFormData) => {
   if (formData.sessionTags)
     payload.tags = formData.sessionTags.map((tag) => tag.value);
 
-  if (formData.checkedTabGroups) {
+  if (formData.checkedTabGroups && formData.checkedTabGroups.every(Boolean)) {
     payload.tabGroups = await getSessionTabGroups(formData);
   }
 
-  if (formData.checkedLinkBundles) {
+  if (
+    formData.checkedLinkBundles &&
+    formData.checkedLinkBundles.every(Boolean)
+  ) {
     payload.linkBundles = await getSessionLinkBundles(formData);
   }
 

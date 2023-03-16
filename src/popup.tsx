@@ -1,44 +1,32 @@
-import Header from "~components/Header";
-import LinkForm from "~components/LinkForm";
-import SessionForm from "~components/SessionForm";
+import summonLogo from "data-base64:~assets/Summon.png";
+import Landing from "~components/Landing";
 import { useFirebase } from "~utils/hooks";
 
+import "@fontsource/inter";
+import Home from "~components/Home";
 import "./style.css";
 
 function IndexPopup() {
-  const { user, isLoading, onLogin } = useFirebase();
-  console.log("user: ", user);
+  const { user, loggedOut } = useFirebase();
+
+  if (loggedOut) {
+    return <Landing />;
+  }
+
   return (
     <>
-      {!user ? (
-        <div className="flex w-96 h-[560px] items-center flex-col justify-center">
-          <p className="font-bold text-2xl text-gray-600">
-            Batteries included bookmarking
-          </p>
-          <p className="font-semibold text-gray-300 text-xs">
-            Never lose any link again
-          </p>
-          <button
-            className="border rounded-md px-2 py-1 border-gray-500 mt-8"
-            onClick={() => onLogin()}>
-            Login with Google
-          </button>
-        </div>
+      {user ? (
+        <Home />
       ) : (
-        <>
-          {isLoading && (
-            <div>
-              <p>Loading...</p>
-            </div>
-          )}
-          <div className="flex w-96 flex-col p-4">
-            <Header />
-            <div className="mb-12 flex flex-col space-y-8">
-              <LinkForm />
-              <SessionForm />
-            </div>
+        <div className="flex w-96 h-[560px] items-center flex-col justify-center">
+          <div>
+            <img
+              src={summonLogo}
+              alt="Summon Logo"
+              style={{ width: 64, height: 64 }}
+            />
           </div>
-        </>
+        </div>
       )}
     </>
   );

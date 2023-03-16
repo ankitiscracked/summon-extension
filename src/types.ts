@@ -70,6 +70,7 @@ export const linkFormSchema = z.object({
 
 export type LinkFormData = z.infer<typeof linkFormSchema>;
 
+const CheckboxValue = z.optional(z.union([z.string(), z.number()]));
 export const sessionFormSchema = z
   .object({
     sessionTitle: z
@@ -82,14 +83,19 @@ export const sessionFormSchema = z
       .optional(),
     sessionNote: z.string().max(400).optional(),
     saveMiscLinks: z.boolean().optional(),
-    checkedTabGroups: z.number().array().optional(),
-    checkedLinkBundles: z.string().array().optional()
+    checkedTabGroups: z.array(CheckboxValue).optional(),
+    checkedLinkBundles: z.array(CheckboxValue).optional()
   })
   .refine(
-    (data) =>
-      !!data.saveMiscLinks ||
-      !!data.checkedTabGroups ||
-      !!data.checkedLinkBundles,
+    (data) => {
+      return (
+        !!data.saveMiscLinks ||
+        (data.checkedTabGroups !== undefined &&
+          data.checkedTabGroups.every(Boolean)) ||
+        (data.checkedLinkBundles !== undefined &&
+          data.checkedLinkBundles.every(Boolean))
+      );
+    },
     {
       path: ["saveMiscLinks"],
       message:

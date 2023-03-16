@@ -2,34 +2,42 @@ import axios from "axios";
 import type { User } from "firebase/auth";
 import type { APIResult, LinkPayload, SessionPayload } from "~types";
 
-const SUMMON_API_BASE = "http://localhost:3001";
+const SUMMON_API_BASE = process.env.PLASMO_PUBLIC_SUMMON_API_BASE;
 
-export const getAllTopics = async (inputValue: string) => {
+export const getAllTopics = async (inputValue: string, user: User) => {
   let options = [];
 
   try {
-    const response = await fetch(
-      `${SUMMON_API_BASE}/topics?query=${inputValue}`
+    const response = await axios.get(
+      `${SUMMON_API_BASE}/topics?query=${inputValue}`,
+
     );
-    if (response.ok) {
-      const topics = (await response.json()) as string[];
+    if (response.status >= 200 && response.status <= 209) {
+      const topics = response.data as string[];
       options = topics?.map((topic) => ({ label: topic, value: topic }));
     }
-  } catch (error) {}
+  } catch (error) {
+    console.log(error);
+  }
 
   return options;
 };
 
-export const getAllTags = async (inputValue: string) => {
+export const getAllTags = async (inputValue: string, user: User) => {
   let options = [];
 
   try {
-    const response = await fetch(`${SUMMON_API_BASE}/tags?query=${inputValue}`);
-    if (response.ok) {
-      const tags = (await response.json()) as string[];
+    const response = await axios.get(
+      `${SUMMON_API_BASE}/tags?query=${inputValue}`,
+
+    );
+    if (response.status >= 200 && response.status <= 209) {
+      const tags = response.data as string[];
       options = tags?.map((tag) => ({ label: tag, value: tag }));
     }
-  } catch (error) {}
+  } catch (error) {
+    console.log(error);
+  }
 
   return options;
 };
