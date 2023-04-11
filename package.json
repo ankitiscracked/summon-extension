@@ -1,8 +1,8 @@
 {
   "name": "summon-extension",
   "displayName": "Summon Web Extension",
-  "version": "0.0.1",
-  "description": "Batteries included bookmarking",
+  "version": "0.0.2",
+  "description": "Curation has never been easier",
   "author": "Ankit Singh",
   "scripts": {
     "dev": "plasmo dev",

@@ -60,7 +60,7 @@ const TopicSchema = z.object({
   value: z.string()
 });
 
-export const linkFormSchema = z.object({
+export const LinkFormSchema = z.object({
   linkTopic: TopicSchema.optional(),
   linkTags: z
     .array(TopicSchema)
@@ -68,7 +68,7 @@ export const linkFormSchema = z.object({
     .optional()
 });
 
-export type LinkFormData = z.infer<typeof linkFormSchema>;
+export type LinkFormData = z.infer<typeof LinkFormSchema>;
 
 const CheckboxValue = z.optional(z.union([z.string(), z.number()]));
 export const sessionFormSchema = z

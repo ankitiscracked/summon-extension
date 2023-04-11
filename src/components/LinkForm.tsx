@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import AsyncCreatableSelect from "react-select/async-creatable";
 
-import { LinkFormData, linkFormSchema, Tab } from "~types";
+import { LinkFormData, LinkFormSchema, Tab } from "~types";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFirebase } from "~utils/hooks";
@@ -19,7 +19,7 @@ export default function LinkForm() {
   const { user } = useFirebase();
 
   const { control, handleSubmit } = useForm<LinkFormData>({
-    resolver: zodResolver(linkFormSchema)
+    resolver: zodResolver(LinkFormSchema)
   });
 
   const topicLoadOptions = (inputValue: string) =>
