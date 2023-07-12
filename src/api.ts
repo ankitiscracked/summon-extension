@@ -1,6 +1,6 @@
 import axios from "axios";
 import type { User } from "firebase/auth";
-import type { APIResult, LinkPayload, SessionPayload } from "~types";
+import type { APIResult, LinkMix, LinkPayload, SessionPayload } from "~types";
 
 const SUMMON_API_BASE = process.env.PLASMO_PUBLIC_SUMMON_API_BASE;
 
@@ -34,6 +34,24 @@ export const getAllTags = async (inputValue: string, user: User) => {
     if (response.status >= 200 && response.status <= 209) {
       const tags = response.data as string[];
       options = tags?.map((tag) => ({ label: tag, value: tag }));
+    }
+  } catch (error) {
+    console.log(error);
+  }
+
+  return options;
+};
+
+export const getAllLinkMixes = async (inputValue: string, user: User) => {
+  let options = [];
+
+  try {
+    const response = await axios.get(
+      `${SUMMON_API_BASE}/linkMixes?query=${inputValue}`,
+
+    );
+    if (response.status >= 200 && response.status <= 209) {
+      options = response.data as LinkMix[];
     }
   } catch (error) {
     console.log(error);

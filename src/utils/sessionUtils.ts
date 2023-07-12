@@ -45,7 +45,7 @@ export const getSessionLinkBundles = async (formData: SessionFormData) => {
     formData.checkedLinkBundles.map((hostname) => {
       const tabs = tabsByHostName[hostname];
       return {
-        hostname: hostname,
+        hostname: hostname as string,
         links: tabs.map((tab) => ({
           index: tab.index,
           title: tab.title,
@@ -114,6 +114,7 @@ export const getLinkPayload = async (tab: Tab, formData: LinkFormData) => {
   if (formData.linkTopic) payload.topic = formData.linkTopic.value;
   if (formData.linkTags)
     payload.tags = formData.linkTags.map((tag) => tag.value);
+  if(formData.linkMix) payload.linkMixId = formData.linkMix.id
 
   return payload;
 };

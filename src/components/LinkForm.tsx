@@ -1,13 +1,13 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import AsyncCreatableSelect from "react-select/async-creatable";
 
 import { LinkFormData, LinkFormSchema, Tab } from "~types";
-
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useFirebase } from "~utils/hooks";
 import { getLinkPayload } from "~utils/sessionUtils";
-import { getAllTags, getAllTopics, saveLink } from "../api";
+
+import { getAllLinkMixes, getAllTags, getAllTopics, saveLink } from "../api";
 import SubmitButton from "./SubmitButton";
 import SubmitFeedback from "./SubmitFeedback";
 
@@ -25,6 +25,8 @@ export default function LinkForm() {
   const topicLoadOptions = (inputValue: string) =>
     getAllTopics(inputValue, user);
   const tagLoadOptions = (inputValue: string) => getAllTags(inputValue, user);
+  const linkMixLoadOptions = (inputValue: string) =>
+    getAllLinkMixes(inputValue, user);
 
   useEffect(() => {
     async function getCurrentTab() {
@@ -94,6 +96,20 @@ export default function LinkForm() {
                 className="flex-1"
                 name="tag"
                 isMulti
+              />
+            )}
+          />
+
+          <Controller
+            name="linkMix"
+            control={control}
+            render={({ field }) => (
+              <AsyncCreatableSelect
+                {...field}
+                placeholder="Mix with..."
+                loadOptions={linkMixLoadOptions}
+                className="flex-1"
+                name="tag"
               />
             )}
           />
