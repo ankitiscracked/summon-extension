@@ -1,0 +1,13 @@
+on:
+  push:
+    branches:
+      - main
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Browser Platform Publish
+        uses: PlasmoHQ/bpp@v3
+        with:
+
+    
