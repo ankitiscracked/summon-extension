@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/PlasmoHQ/bpp/v2/keys.schema.json",
+  "installed": {
+    "client_id": "548113640684-efpagj3dj5l6spfnt0u3ijt2vtfdodoc.apps.googleusercontent.com",
+
+    "project_id": "",
+    "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+
+    "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+    "redirect_uris": ["http://localhost"]
+  },
+  "scope": ["https://www.googleapis.com/auth/chromewebstore"],
+  "chrome": {
+    "extId": "hipmnjjhemkdolbgomcokmliedadkocn",
+    "clientId": "548113640684-efpagj3dj5l6spfnt0u3ijt2vtfdodoc.apps.googleusercontent.com",
+
+
+  }
+}

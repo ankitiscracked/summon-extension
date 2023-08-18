@@ -1,7 +1,9 @@
 import type { PlasmoCSConfig } from "plasmo";
 
+console.log("running on summon web app");
 export const config: PlasmoCSConfig = {
-  matches: ["$PLASMO_PUBLIC_SUMMON_WEB_APP_BASE/*"]
+  matches: ["$PLASMO_PUBLIC_SUMMON_WEB_APP_BASE/*"],
+  run_at: "document_start"
 };
 
 window.addEventListener("message", (event) => {

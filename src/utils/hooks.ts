@@ -1,16 +1,18 @@
 import {
-  browserLocalPersistence,
   GoogleAuthProvider,
+  User,
+  browserLocalPersistence,
   onAuthStateChanged,
   setPersistence,
-  signInWithCredential,
-  User
+  signInWithCredential
 } from "firebase/auth";
-import { useEffect, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 
 import { firebaseAuth as auth } from "~firebase";
 
 setPersistence(auth, browserLocalPersistence);
+
+const reducer = (value: number) => (value + 1) % 1000000;
 
 export const useFirebase = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -61,3 +63,41 @@ export const useFirebase = () => {
     loggedOut
   };
 };
+
+export function useTextSelection() {
+  const forceUpdate = useForceUpdate();
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const handleSelectionChange = () => {
+    const selected = window.getSelection().toString();
+    if (selected.length > 0) {
+      setSelection(window.getSelection());
+      forceUpdate();
+    }
+  };
+
+  useEffect(() => {
+    setSelection(window.getSelection());
+    document.addEventListener("mouseup", handleSelectionChange);
+    return () => document.removeEventListener("mouseup", handleSelectionChange);
+  }, []);
+
+  return selection;
+}
+
+export function useForceUpdate(): () => void {
+  const [, update] = useReducer(reducer, 0);
+  return update;
+}
+
+export function getEndCoordinates(selection: Selection) {
+  const range = selection.getRangeAt(0);
+  const endNode = range.endContainer;
+  const endOffset = range.endOffset;
+  const positionRange = document.createRange();
+  positionRange.setStart(endNode, endOffset);
+  positionRange.collapse(true);
+  const rect = positionRange.getBoundingClientRect();
+  const clientX = rect.left + window.scrollX;
+  const clientY = rect.top + window.scrollY;
+  return { x: clientX, y: clientY };
+}
