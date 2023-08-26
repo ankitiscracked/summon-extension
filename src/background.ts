@@ -58,3 +58,22 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     }
   }
 });
+
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.contextMenus.create({
+    title: "Save to summon stream",
+    contexts: ["image"],
+    id: "summon"
+  });
+});
+
+chrome.contextMenus.onClicked.addListener(async (info) => {
+  if (info.menuItemId === "summon") {
+    const [tab] = await chrome.tabs.query({
+      active: true,
+      lastFocusedWindow: true
+    });
+
+    await chrome.tabs.sendMessage(tab.id, { imageUrl: info.srcUrl });
+  }
+});

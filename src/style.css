@@ -4,9 +4,14 @@
 
 #plasmo-shadow-container {
     z-index: 99999;
+    position: fixed !important;
     margin: 0;
     display: flex;
     justify-content: center;
     align-items: center;
     height: 100vh;
+}
+
+#plasmo-shadow-container .css-1f43avz-a11yText-A11yText {
+    display: none;
 }

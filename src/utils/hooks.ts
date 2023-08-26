@@ -81,7 +81,7 @@ export function useTextSelection() {
     return () => document.removeEventListener("mouseup", handleSelectionChange);
   }, []);
 
-  return selection;
+  return { selection, setSelection };
 }
 
 export function useForceUpdate(): () => void {

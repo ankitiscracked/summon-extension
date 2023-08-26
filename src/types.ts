@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+type MediaType = "IMAGE" | "VIDEO" | "AUDIO";
 export interface LinkPayload {
   title: string;
   url: string;
@@ -9,10 +10,12 @@ export interface LinkPayload {
 }
 
 export interface Link {
-  index: number;
-  title: string;
+  index?: number;
+  title?: string;
   url: string;
   muted?: boolean;
+  note?: string;
+  mediaType?: MediaType;
 }
 
 export interface SessionTabGroup {

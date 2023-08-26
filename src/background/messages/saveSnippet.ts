@@ -1,5 +1,4 @@
-import axios from "axios";
-import { GoogleAuthProvider, User, signInWithCredential } from "firebase/auth";
+import { GoogleAuthProvider, signInWithCredential } from "firebase/auth";
 
 import type { PlasmoMessaging } from "@plasmohq/messaging";
 
@@ -7,13 +6,7 @@ import { firebaseAuth as auth } from "~firebase";
 
 const SUMMON_API_BASE = process.env.PLASMO_PUBLIC_SUMMON_API_BASE;
 
-type Result = {
-  status: "SUCCESS" | "FAILED";
-  message: string;
-};
-
 const handler: PlasmoMessaging.MessageHandler = async (req, res) => {
-  console.log(req.body);
   const payload = {
     id: req.body.id,
     note: { chunks: [req.body.note] },
@@ -41,6 +34,7 @@ const handler: PlasmoMessaging.MessageHandler = async (req, res) => {
       } catch (e) {
         console.error(e);
       }
+      res.send("");
     }
   });
 };
