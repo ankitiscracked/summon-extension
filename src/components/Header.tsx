@@ -1,8 +1,8 @@
 import * as Avatar from "@radix-ui/react-avatar";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import summonLogo from "data-base64:~assets/Summon@48px.png";
 
 import { useFirebase } from "~utils/hooks";
-import summonLogo from "data-base64:~assets/Summon@48px.png";
 
 export default function Header() {
   const { user, onLogout } = useFirebase();
@@ -13,7 +13,7 @@ export default function Header() {
         alt="Summon Logo"
         style={{ width: 28, height: 28 }}
       />
-      <p className="text-lg text-gray-700 font-sans font-extrabold">Summon</p>
+      <p className="text-lg text-gray-700 font-bold">Summon</p>
 
       <DropdownMenu.Root>
         <DropdownMenu.Trigger>

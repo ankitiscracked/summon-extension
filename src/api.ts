@@ -1,8 +1,8 @@
 import axios from "axios";
 import type { User } from "firebase/auth";
-import type { APIResult, LinkMix, LinkPayload, SessionPayload } from "~types";
+import type { APIResult, LinkMix, LinkPayload, SelectStream, SessionPayload } from "~types";
 
-const SUMMON_API_BASE = process.env.PLASMO_PUBLIC_SUMMON_API_BASE;
+export const SUMMON_API_BASE = process.env.PLASMO_PUBLIC_SUMMON_API_BASE;
 
 export const getAllTopics = async (inputValue: string, user: User) => {
   let options = [];
@@ -60,19 +60,28 @@ export const getAllLinkMixes = async (inputValue: string, user: User) => {
   return options;
 };
 
-export const saveLink = async (link: LinkPayload, user: User) => {
-  let result = <APIResult>{};
+export const getAllStreams = async (inputValue: string, user: User) => {
+  let options = [];
+
   try {
-    const response = await axios.post(`${SUMMON_API_BASE}/links`, link, {
+    const response = await axios.get(
+      `${SUMMON_API_BASE}/streams?query=${inputValue}`,
+
+    );
+    if (response.status >= 200 && response.status <= 209) {
+      options = response.data as SelectStream[];
+    }
+  } catch (error) {
+    console.log(error);
+  }
+
+  return options;
+};
+
+export const saveLink = async (link: LinkPayload, user: User) => {
+    await axios.post(`${SUMMON_API_BASE}/links`, link, {
 
     });
-    response.status >= 200 && response.status <= 209
-      ? (result.successMessage = "Link saved successfully.")
-      : (result.errorMessage = "Link could not be saved due to an error.");
-  } catch (error) {
-    result.errorMessage = "Link could not be saved due to an error.";
-  }
-  return result;
 };
 
 export const saveSession = async (session: SessionPayload, user: User) => {

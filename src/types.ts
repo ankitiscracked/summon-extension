@@ -7,6 +7,7 @@ export interface LinkPayload {
   topic?: string;
   tags?: string[];
   linkMixId?: string;
+  note?: string;
 }
 
 export interface Link {
@@ -72,13 +73,23 @@ const LinkMixSchema = z.object({
 
 export type LinkMix = z.infer<typeof LinkMixSchema>;
 
+const StreamSchema = z.object({
+  label: z.string(),
+  value: z.string(),
+  id: z.string().optional()
+});
+
+export type SelectStream = z.infer<typeof StreamSchema>;
+
 export const LinkFormSchema = z.object({
   linkTopic: TopicSchema.optional(),
   linkMix: LinkMixSchema.optional(),
+  stream: StreamSchema.optional(),
   linkTags: z
     .array(TopicSchema)
     .max(5, { message: "Upto 5 tags are allowed" })
-    .optional()
+    .optional(),
+  linkNote: z.string().optional()
 });
 
 export type LinkFormData = z.infer<typeof LinkFormSchema>;

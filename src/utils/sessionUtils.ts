@@ -114,7 +114,8 @@ export const getLinkPayload = async (tab: Tab, formData: LinkFormData) => {
   if (formData.linkTopic) payload.topic = formData.linkTopic.value;
   if (formData.linkTags)
     payload.tags = formData.linkTags.map((tag) => tag.value);
-  if(formData.linkMix) payload.linkMixId = formData.linkMix.id
+  if(formData.linkMix) payload.linkMixId = formData.linkMix.id;
+  if(formData.linkNote) payload.note = formData.linkNote;
 
   return payload;
 };

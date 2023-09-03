@@ -1,10 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+
 import { saveSession } from "~api";
 import { SessionFormData, sessionFormSchema } from "~types";
 import { useFirebase } from "~utils/hooks";
 import { getSessionPayload } from "~utils/sessionUtils";
+
 import LinkBundles from "./LinkBundles";
 import SessionDetails from "./SessionDetails";
 import SubmitButton from "./SubmitButton";
@@ -41,10 +43,8 @@ export default function SessionForm() {
 
   return (
     <div>
-      <form
-        className="mt-4 flex flex-col space-y-4 font-sans"
-        onSubmit={submitSession}>
-        <p className="text-sm font-bold text-gray-700">
+      <form className="mt-4 flex flex-col space-y-4" onSubmit={submitSession}>
+        <p className="text-sm font-semibold text-gray-700">
           Save the current session
         </p>
 
