@@ -54,16 +54,21 @@ export default function LinkForm() {
 
   const submitLink = handleSubmit(async (data: LinkFormData) => {
     setIsSaving(true);
+
     try {
       if (data.stream) {
         if (data.stream.id) {
           const payload = {
-            id: data.stream.id,
             link: await getLinkPayload(currentTab, data)
           };
-          await axios.put(`${SUMMON_API_BASE}/streams`, payload, {
 
-          });
+          await axios.put(
+            `${SUMMON_API_BASE}/streams/${data.stream.id}`,
+            payload,
+            {
+
+            }
+          );
         } else {
           const payload = {
             title: data.stream.value,
@@ -130,7 +135,7 @@ export default function LinkForm() {
           />
 
           <Controller
-            name="linkMix"
+            name="stream"
             control={control}
             render={({ field }) => (
               <AsyncCreatableSelect
@@ -138,7 +143,7 @@ export default function LinkForm() {
                 placeholder="Choose stream"
                 loadOptions={streamLoadOptions}
                 className="flex-1"
-                name="tag"
+                name="stream"
               />
             )}
           />
@@ -152,7 +157,7 @@ export default function LinkForm() {
                 placeholder="Mix with..."
                 loadOptions={linkMixLoadOptions}
                 className="flex-1"
-                name="tag"
+                name="linkMix"
               />
             )}
           />
