@@ -1,6 +1,6 @@
 import axios from "axios";
 import type { User } from "firebase/auth";
-import type { APIResult, LinkMix, LinkPayload, SelectStream, SessionPayload } from "~types";
+import type { APIResult, LinkMix, LinkPayload, StreamOption, SessionPayload } from "~types";
 
 export const SUMMON_API_BASE = process.env.PLASMO_PUBLIC_SUMMON_API_BASE;
 
@@ -69,7 +69,7 @@ export const getAllStreams = async (inputValue: string, user: User) => {
 
     );
     if (response.status >= 200 && response.status <= 209) {
-      options = response.data as SelectStream[];
+      options = response.data as StreamOption[];
     }
   } catch (error) {
     console.log(error);

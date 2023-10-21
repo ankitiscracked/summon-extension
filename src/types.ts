@@ -1,13 +1,14 @@
-import { z } from "zod";
+import { mergeTypes, z } from "zod";
 
 type MediaType = "IMAGE" | "VIDEO" | "AUDIO";
 export interface LinkPayload {
-  title: string;
+  title?: string;
   url: string;
   topic?: string;
   tags?: string[];
   linkMixId?: string;
   note?: string;
+  mediaType: MediaType;
 }
 
 export interface Link {
@@ -73,18 +74,18 @@ const LinkMixSchema = z.object({
 
 export type LinkMix = z.infer<typeof LinkMixSchema>;
 
-const StreamSchema = z.object({
+const StreamOptionSchema = z.object({
   label: z.string(),
   value: z.string(),
   id: z.string().optional()
 });
 
-export type SelectStream = z.infer<typeof StreamSchema>;
+export type StreamOption = z.infer<typeof StreamOptionSchema>;
 
 export const LinkFormSchema = z.object({
   linkTopic: TopicSchema.optional(),
   linkMix: LinkMixSchema.optional(),
-  stream: StreamSchema.optional(),
+  stream: StreamOptionSchema.optional(),
   linkTags: z
     .array(TopicSchema)
     .max(5, { message: "Upto 5 tags are allowed" })
@@ -139,4 +140,23 @@ export interface TabGroupById {
 
 export interface TabsByHostName {
   [hostName: string]: Tab[];
+}
+
+export interface Note {
+  chunks: string[];
+}
+interface StreamPayload {
+  link?: LinkPayload;
+  linkIds?: string[];
+  note?: Note;
+  noteIds?: string[];
+}
+export interface SaveStreamPayload extends StreamPayload {
+  title: string;
+  op: "SAVE";
+}
+
+export interface UpdateStreamPayload extends StreamPayload {
+  streamId: string;
+  op: "UPDATE";
 }

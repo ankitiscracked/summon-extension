@@ -6,7 +6,12 @@ import AsyncCreatableSelect from "react-select/async-creatable";
 import { sendToBackground } from "@plasmohq/messaging";
 
 import LoadingSpinner from "~components/LoadingSpinner";
-import type { Link } from "~types";
+import type {
+  Link,
+  LinkPayload,
+  SaveStreamPayload,
+  UpdateStreamPayload
+} from "~types";
 
 export const config: PlasmoCSConfig = {
   matches: ["https://*/*"],
@@ -40,19 +45,29 @@ export default function SaveImage() {
 
   async function saveImage() {
     setIsSaving(true);
-    if (streamId) {
-      let payload = {} as any;
-      payload.id = streamId;
-      const link: Link = { url: imageUrl, mediaType: "IMAGE" };
-      if (note) link.note = note;
-      payload.link = link;
+
+    const link: LinkPayload = { url: imageUrl, mediaType: "IMAGE" };
+    if (note) link.note = note;
+
+    const payload: SaveStreamPayload | UpdateStreamPayload = streamId
+      ? {
+          streamId: streamId,
+          link: link,
+          op: "UPDATE"
+        }
+      : {
+          title: "",
+          link: link,
+          op: "SAVE"
+        };
+
+    try {
       await sendToBackground({ name: "saveImageToStream", body: payload });
-    } else {
-      const payload: Link = { url: imageUrl, mediaType: "IMAGE" };
-      if (note) payload.note = note;
-      await sendToBackground({ name: "saveStandaloneImage", body: payload });
+    } catch (error) {
+      console.log("Failed to save image to the stream", error);
+    } finally {
+      setIsSaving(false);
     }
-    setIsSaving(false);
   }
 
   useEffect(() => {
