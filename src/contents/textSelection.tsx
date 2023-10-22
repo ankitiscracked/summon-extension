@@ -6,7 +6,7 @@ import AsyncCreatableSelect from "react-select/async-creatable";
 import { sendToBackground } from "@plasmohq/messaging";
 
 import LoadingSpinner from "~components/LoadingSpinner";
-import { getEndCoordinates, useTextSelection } from "~utils/hooks";
+import { useTextSelection } from "~utils/hooks";
 
 export const config: PlasmoCSConfig = {
   matches: ["https://*/*"],
@@ -48,7 +48,7 @@ const CustomButton = () => {
     };
 
     await sendToBackground({
-      name: "saveSnippet",
+      name: "saveTextToStream",
       body: payload
     });
     setIsSaving(false);
@@ -58,7 +58,6 @@ const CustomButton = () => {
 
   useEffect(() => {
     if (selection && selection.rangeCount > 0) {
-      const endCoordinates = getEndCoordinates(selection);
       if (divRef.current) {
         divRef.current.style.right = "0px";
       }

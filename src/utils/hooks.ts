@@ -6,7 +6,7 @@ import {
   setPersistence,
   signInWithCredential
 } from "firebase/auth";
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 
 import { firebaseAuth as auth } from "~firebase";
 
@@ -67,18 +67,31 @@ export const useFirebase = () => {
 export function useTextSelection() {
   const forceUpdate = useForceUpdate();
   const [selection, setSelection] = useState<Selection | null>(null);
-  const handleSelectionChange = () => {
+  const clientX = useRef(null);
+
+  const handleSelectionChange = (e) => {
     const selected = window.getSelection().toString();
-    if (selected.length > 0) {
+    if (e.clientX !== clientX.current && selected.length > 1) {
       setSelection(window.getSelection());
+      forceUpdate();
+    } else {
+      setSelection(null);
       forceUpdate();
     }
   };
 
+  function handleMouseDown(e) {
+    clientX.current = e.clientX;
+  }
+
   useEffect(() => {
     setSelection(window.getSelection());
+    document.addEventListener("mousedown", handleMouseDown);
     document.addEventListener("mouseup", handleSelectionChange);
-    return () => document.removeEventListener("mouseup", handleSelectionChange);
+    return () => {
+      document.removeEventListener("mouseup", handleSelectionChange);
+      document.removeEventListener("mouseup", handleMouseDown);
+    };
   }, []);
 
   return { selection, setSelection };
@@ -87,17 +100,4 @@ export function useTextSelection() {
 export function useForceUpdate(): () => void {
   const [, update] = useReducer(reducer, 0);
   return update;
-}
-
-export function getEndCoordinates(selection: Selection) {
-  const range = selection.getRangeAt(0);
-  const endNode = range.endContainer;
-  const endOffset = range.endOffset;
-  const positionRange = document.createRange();
-  positionRange.setStart(endNode, endOffset);
-  positionRange.collapse(true);
-  const rect = positionRange.getBoundingClientRect();
-  const clientX = rect.left + window.scrollX;
-  const clientY = rect.top + window.scrollY;
-  return { x: clientX, y: clientY };
 }
