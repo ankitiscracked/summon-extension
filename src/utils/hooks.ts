@@ -69,7 +69,7 @@ export function useTextSelection() {
   const [selection, setSelection] = useState<Selection | null>(null);
   const clientX = useRef(null);
 
-  const handleSelectionChange = (e) => {
+  const handleSelectionChange = (e: MouseEvent) => {
     const selected = window.getSelection().toString();
     if (e.clientX !== clientX.current && selected.length > 1) {
       setSelection(window.getSelection());
@@ -80,7 +80,7 @@ export function useTextSelection() {
     }
   };
 
-  function handleMouseDown(e) {
+  function handleMouseDown(e: MouseEvent) {
     clientX.current = e.clientX;
   }
 

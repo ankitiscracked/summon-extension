@@ -6,6 +6,8 @@ import AsyncCreatableSelect from "react-select/async-creatable";
 import { sendToBackground } from "@plasmohq/messaging";
 
 import LoadingSpinner from "~components/LoadingSpinner";
+import type { SaveStreamPayload, Snippet, UpdateStreamPayload } from "~types";
+import { getAllStreamOptions } from "~utils/appUtils";
 import { useTextSelection } from "~utils/hooks";
 
 export const config: PlasmoCSConfig = {
@@ -19,36 +21,42 @@ export const getStyle: PlasmoGetStyle = () => {
   return style;
 };
 
-const CustomButton = () => {
+export default function SaveTextSnippet() {
   const divRef = useRef(null);
-  const options = [
-    { value: "chocolate", label: "Chocolate" },
-    { value: "strawberry", label: "Strawberry" },
-    { value: "vanilla", label: "Vanilla" }
-  ];
+  const [streamId, setStreamId] = useState(null);
+  const [note, setNote] = useState("");
+
   const [isSaving, setIsSaving] = useState(false);
 
-  const getAllStreams = async (inputValue: string) => {
-    const resp = await sendToBackground({
-      name: "fetchStreamOptions",
-      body: { query: inputValue }
-    });
-
-    return resp;
-  };
-
-  const streamLoadOptions = (inputValue: string) => getAllStreams(inputValue);
-
-  async function submitSnippet() {
+  async function saveTextSnippet() {
     setIsSaving(true);
-    const payload = {
-      id: "oq6AI79CayHb9cTNoI82",
-      note: selection.toString(),
-      sourceUrl: window.location.href
+    const snippetPayload: Snippet = {
+      chunks: selection
+        .toString()
+        .split("\n")
+        .filter((chunk) => chunk.length !== 0),
+      note: {
+        chunks: note
+          .toString()
+          .split("\n")
+          .filter((chunk) => chunk.length !== 0)
+      }
     };
 
+    const payload: SaveStreamPayload | UpdateStreamPayload = streamId
+      ? {
+          streamId: streamId,
+          snippet: snippetPayload,
+          op: "UPDATE"
+        }
+      : {
+          title: "",
+          snippet: snippetPayload,
+          op: "SAVE"
+        };
+
     await sendToBackground({
-      name: "saveTextToStream",
+      name: "saveItemToStream",
       body: payload
     });
     setIsSaving(false);
@@ -58,9 +66,7 @@ const CustomButton = () => {
 
   useEffect(() => {
     if (selection && selection.rangeCount > 0) {
-      if (divRef.current) {
-        divRef.current.style.right = "0px";
-      }
+      divRef.current.style.right = "0px";
     }
   });
 
@@ -105,13 +111,14 @@ const CustomButton = () => {
 
           <textarea
             placeholder="Add a note"
-            className="rounded-sm border border-gray-400 p-2 outline-none focus:border-2 focus:border-gray-500 w-full text-sm"></textarea>
+            className="rounded-sm border border-gray-400 p-2 outline-none focus:border-2 focus:border-gray-500 w-full text-sm"
+            onChange={(e) => setNote(e.target.value)}></textarea>
 
           <AsyncCreatableSelect
             aria-live="off"
             className="w-full border rounded-sm border-gray-300 items-center mt-4"
             placeholder="Search stream..."
-            loadOptions={streamLoadOptions}
+            loadOptions={(query) => getAllStreamOptions(query)}
             name="stream"
             classNames={{
               control: () => "flex w-full justify-between divide-x",
@@ -126,11 +133,15 @@ const CustomButton = () => {
               loadingMessage: () => "text-sm italic text-gray-500 p-2",
               placeholder: () => "text-gray-500"
             }}
+            onChange={(value) => {
+              const val = value as any;
+              setStreamId(val.id);
+            }}
           />
 
           <div className="flex items-center space-x-4 mt-8">
             <button
-              onClick={submitSnippet}
+              onClick={saveTextSnippet}
               className="px-2 py-1 w-24 text-sm bg-amber-800 text-white rounded-full">
               Submit
             </button>
@@ -140,6 +151,4 @@ const CustomButton = () => {
       )}
     </>
   );
-};
-
-export default CustomButton;
+}

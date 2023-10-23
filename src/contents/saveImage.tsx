@@ -7,11 +7,13 @@ import { sendToBackground } from "@plasmohq/messaging";
 
 import LoadingSpinner from "~components/LoadingSpinner";
 import type {
+  Image,
   Link,
   LinkPayload,
   SaveStreamPayload,
   UpdateStreamPayload
 } from "~types";
+import { getAllStreamOptions } from "~utils/appUtils";
 
 export const config: PlasmoCSConfig = {
   matches: ["https://*/*"],
@@ -27,42 +29,37 @@ export const getStyle: PlasmoGetStyle = () => {
 export default function SaveImage() {
   const [imageUrl, setImageUrl] = useState(null);
   const [streamId, setStreamId] = useState(null);
-  const [note, setNote] = useState(null);
+  const [note, setNote] = useState("");
 
   const [isSaving, setIsSaving] = useState(false);
   const divRef = useRef(null);
-
-  const getAllStreams = async (inputValue: string) => {
-    const resp = await sendToBackground({
-      name: "fetchStreamOptions",
-      body: { query: inputValue }
-    });
-
-    return resp;
-  };
-
-  const streamLoadOptions = (inputValue: string) => getAllStreams(inputValue);
-
   async function saveImage() {
     setIsSaving(true);
 
-    const link: LinkPayload = { url: imageUrl, mediaType: "IMAGE" };
-    if (note) link.note = note;
+    const imagePayload: Image = {
+      url: imageUrl,
+      note: {
+        chunks: note
+          .toString()
+          .split("\n")
+          .filter((chunk) => chunk.length !== 0)
+      }
+    };
 
     const payload: SaveStreamPayload | UpdateStreamPayload = streamId
       ? {
           streamId: streamId,
-          link: link,
+          image: imagePayload,
           op: "UPDATE"
         }
       : {
           title: "",
-          link: link,
+          image: imagePayload,
           op: "SAVE"
         };
 
     try {
-      await sendToBackground({ name: "saveImageToStream", body: payload });
+      await sendToBackground({ name: "saveItemToStream", body: payload });
     } catch (error) {
       console.log("Failed to save image to the stream", error);
     } finally {
@@ -121,7 +118,7 @@ export default function SaveImage() {
             aria-live="off"
             className="w-full border rounded-sm border-gray-300 items-center mt-4"
             placeholder="Search stream..."
-            loadOptions={streamLoadOptions}
+            loadOptions={(query) => getAllStreamOptions(query)}
             name="stream"
             onChange={(value) => {
               const val = value as any;

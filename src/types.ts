@@ -145,11 +145,21 @@ export interface TabsByHostName {
 export interface Note {
   chunks: string[];
 }
+
+export interface Snippet {
+  chunks: string[];
+  note: Note;
+}
+
+export interface Image {
+  url: string;
+  note: Note;
+}
 interface StreamPayload {
   link?: LinkPayload;
-  linkIds?: string[];
+  image?: Image;
+  snippet?: Snippet;
   note?: Note;
-  noteIds?: string[];
 }
 export interface SaveStreamPayload extends StreamPayload {
   title: string;
