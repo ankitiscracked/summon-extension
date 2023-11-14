@@ -1,4 +1,8 @@
-import { GoogleAuthProvider, User, signInWithCredential } from "firebase/auth";
+import {
+  GoogleAuthProvider,
+  type User,
+  signInWithCredential
+} from "firebase/auth";
 
 import type { PlasmoMessaging } from "@plasmohq/messaging";
 
@@ -12,7 +16,7 @@ async function callStreamApi(
   user: User
 ) {
   const url =
-    payload.op === "SAVE"
+    payload.op === "POST"
       ? `${SUMMON_API_BASE}/streams`
       : `${SUMMON_API_BASE}/streams/${payload.streamId}`;
 
@@ -40,10 +44,11 @@ const handler: PlasmoMessaging.MessageHandler = async (req, res) => {
       const userCredential = await signInWithCredential(auth, credential);
       const user = userCredential.user;
       await callStreamApi(payload, user);
+      res.send({ status: "SUCCESS" });
     } catch (error) {
       console.error("Failed to save image to the stream", error);
+      res.send({ status: "FAILED" });
     }
-    res.send("");
   });
 };
 

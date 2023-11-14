@@ -2,12 +2,12 @@ export default function SubmitFeedback({ successMessage, errorMessage }) {
   return (
     <div className="mt-4 font-sans">
       {successMessage && (
-        <p className="text-xs p-2 font-semibold bg-green-50 rounded-md text-green-500">
+        <p className="rounded-md bg-green-50 p-2 text-xs font-semibold text-green-700">
           {successMessage}
         </p>
       )}
       {errorMessage && (
-        <p className="text-xs p-2 font-semibold bg-red-50 rounded-md text-red-400">
+        <p className="rounded-md bg-red-50 p-2 text-xs font-semibold text-red-700">
           {errorMessage}
         </p>
       )}

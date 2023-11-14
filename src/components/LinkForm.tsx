@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import AsyncCreatableSelect from "react-select/async-creatable";
 
-import { LinkFormData, LinkFormSchema, Tab } from "~types";
+import { type LinkFormData, LinkFormSchema, type Tab } from "~types";
 import { useFirebase } from "~utils/hooks";
 import { getLinkPayload } from "~utils/sessionUtils";
 
@@ -57,27 +57,7 @@ export default function LinkForm() {
 
     try {
       if (data.stream) {
-        if (data.stream.id) {
-          const payload = {
-            link: await getLinkPayload(currentTab, data)
-          };
-
-          await axios.put(
-            `${SUMMON_API_BASE}/streams/${data.stream.id}`,
-            payload,
-            {
-
-            }
-          );
-        } else {
-          const payload = {
-            title: data.stream.value,
-            link: await getLinkPayload(currentTab, data)
-          };
-          await axios.post(`${SUMMON_API_BASE}/streams`, payload, {
-
-          });
-        }
+        await addLinkToStream(data);
       } else {
         const payload = await getLinkPayload(currentTab, data);
         await saveLink(payload, user);
@@ -101,7 +81,7 @@ export default function LinkForm() {
             <p className="text-xs font-semibold text-blue-600">
               {currentTab.title}
             </p>
-            <p className="w-32 text-gray-600 text-xs">{currentTab.url}</p>
+            <p className="w-32 text-xs text-gray-600">{currentTab.url}</p>
           </div>
         )}
         <div className="flex flex-col space-y-2">
@@ -176,4 +156,28 @@ export default function LinkForm() {
       />
     </>
   );
+
+  async function addLinkToStream(formData: LinkFormData) {
+    if (formData.stream.id) {
+      const payload = {
+        link: await getLinkPayload(currentTab, formData)
+      };
+
+      await axios.put(
+        `${SUMMON_API_BASE}/streams/${formData.stream.id}`,
+        payload,
+        {
+
+        }
+      );
+    } else {
+      const payload = {
+        title: formData.stream.value,
+        link: await getLinkPayload(currentTab, formData)
+      };
+      await axios.post(`${SUMMON_API_BASE}/streams`, payload, {
+
+      });
+    }
+  }
 }

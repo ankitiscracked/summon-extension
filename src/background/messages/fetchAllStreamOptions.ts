@@ -13,21 +13,32 @@ const handler: PlasmoMessaging.Handler = async (req, res) => {
       return;
     }
 
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+
 
       const userCredential = await signInWithCredential(auth, credential);
       const user = userCredential.user;
-      const response = await fetch(
-        `${SUMMON_API_BASE}/streams?query=${req.body.query}`,
-        {
-          method: "GET",
-          headers: {
 
-            "Content-Type": "application/json"
+      try {
+        const response = await fetch(
+          `${SUMMON_API_BASE}/streams?query=${req.body.query}`,
+          {
+            method: "GET",
+            headers: {
+
+              "Content-Type": "application/json"
+            },
+            signal: controller.signal
           }
-        }
-      );
-      const streams = await response.json();
-      res.send(streams);
+        );
+        const streams = await response.json();
+        res.send(streams);
+      } catch (error) {
+        res.send(null);
+      } finally {
+        clearTimeout(timeoutId);
+      }
     }
   });
 };

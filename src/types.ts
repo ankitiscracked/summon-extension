@@ -1,4 +1,4 @@
-import { mergeTypes, z } from "zod";
+import { z } from "zod";
 
 type MediaType = "IMAGE" | "VIDEO" | "AUDIO";
 export interface LinkPayload {
@@ -149,10 +149,12 @@ export interface Note {
 export interface Snippet {
   chunks: string[];
   note: Note;
+  sourceUrl: string;
 }
 
 export interface Image {
   url: string;
+  sourceUrl: string;
   note: Note;
 }
 interface StreamPayload {
@@ -163,10 +165,10 @@ interface StreamPayload {
 }
 export interface SaveStreamPayload extends StreamPayload {
   title: string;
-  op: "SAVE";
+  op: "POST";
 }
 
 export interface UpdateStreamPayload extends StreamPayload {
   streamId: string;
-  op: "UPDATE";
+  op: "PUT";
 }

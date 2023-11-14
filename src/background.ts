@@ -74,6 +74,9 @@ chrome.contextMenus.onClicked.addListener(async (info) => {
       lastFocusedWindow: true
     });
 
-    await chrome.tabs.sendMessage(tab.id, { imageUrl: info.srcUrl });
+    await chrome.tabs.sendMessage(tab.id, {
+      imageUrl: info.srcUrl,
+      sourceUrl: tab.url
+    });
   }
 });

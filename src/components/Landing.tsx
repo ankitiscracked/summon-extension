@@ -10,18 +10,18 @@ export default function Landing() {
   }
 
   return (
-    <div className="flex w-96 h-[560px] items-center flex-col justify-center">
-      <p className="font-bold text-2xl text-gray-700">
+    <div className="flex h-[560px] w-96 flex-col items-center justify-center">
+      <p className="text-2xl font-bold text-gray-700">
         Batteries included bookmarking
       </p>
-      <p className="font-semibold text-gray-400 text-xs">
+      <p className="text-xs font-semibold text-gray-400">
         Never lose any link again
       </p>
-      <div className="flex space-x-2 mt-8 items-center">
+      <div className="mt-8 flex items-center space-x-2">
         <button
-          className="border rounded-md px-2 py-1
-        bg-slate-500 hover:bg-slate-600 text-white
-        outline-none focus:ring-1 focus:ring-slate-400 focus:ring-offset-2"
+          className="rounded-md border bg-slate-500 px-2
+        py-1 text-white outline-none
+        hover:bg-slate-600 focus:ring-1 focus:ring-slate-400 focus:ring-offset-2"
           onClick={() => onLogin()}>
           Login with Google
         </button>

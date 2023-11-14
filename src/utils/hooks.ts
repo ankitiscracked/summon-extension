@@ -1,18 +1,22 @@
 import {
   GoogleAuthProvider,
-  User,
   browserLocalPersistence,
   onAuthStateChanged,
   setPersistence,
-  signInWithCredential
+  signInWithCredential,
+  type User
 } from "firebase/auth";
-import { useEffect, useReducer, useRef, useState } from "react";
+import React, {
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction
+} from "react";
 
 import { firebaseAuth as auth } from "~firebase";
 
 setPersistence(auth, browserLocalPersistence);
-
-const reducer = (value: number) => (value + 1) % 1000000;
 
 export const useFirebase = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -64,40 +68,41 @@ export const useFirebase = () => {
   };
 };
 
-export function useTextSelection() {
-  const forceUpdate = useForceUpdate();
-  const [selection, setSelection] = useState<Selection | null>(null);
-  const clientX = useRef(null);
+export function useTextSelection(
+  divRef: React.MutableRefObject<HTMLElement>,
+  setSelection: Dispatch<SetStateAction<string>>,
+  clearStatusMessages: () => void
+) {
+  const mouseXWhenLastDown = useRef(null);
 
   const handleSelectionChange = (e: MouseEvent) => {
-    const selected = window.getSelection().toString();
-    if (e.clientX !== clientX.current && selected.length > 1) {
-      setSelection(window.getSelection());
-      forceUpdate();
+    const dialogRectLeft = divRef.current?.getBoundingClientRect().left;
+    const dialogRectBottom = divRef.current?.getBoundingClientRect().bottom;
+
+    // do nothing if clicked anywhere inside the dialog
+    if (e.clientX > dialogRectLeft && e.clientY < dialogRectBottom) return;
+
+    // remove the selection if clicked anywhere outside the dialog
+    // otherwise set the state to the current selected text
+    if (e.clientX !== mouseXWhenLastDown.current) {
+      setSelection(window.getSelection().toString());
     } else {
       setSelection(null);
-      forceUpdate();
+      clearStatusMessages();
     }
   };
 
   function handleMouseDown(e: MouseEvent) {
-    clientX.current = e.clientX;
+    mouseXWhenLastDown.current = e.clientX;
   }
 
   useEffect(() => {
-    setSelection(window.getSelection());
     document.addEventListener("mousedown", handleMouseDown);
     document.addEventListener("mouseup", handleSelectionChange);
     return () => {
+      console.log("tearing up...");
       document.removeEventListener("mouseup", handleSelectionChange);
       document.removeEventListener("mouseup", handleMouseDown);
     };
   }, []);
-
-  return { selection, setSelection };
-}
-
-export function useForceUpdate(): () => void {
-  const [, update] = useReducer(reducer, 0);
-  return update;
 }

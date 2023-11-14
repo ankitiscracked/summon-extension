@@ -1,19 +1,13 @@
 import styleText from "data-text:~/style.css";
 import type { PlasmoCSConfig, PlasmoGetStyle } from "plasmo";
 import { useEffect, useRef, useState } from "react";
-import AsyncCreatableSelect from "react-select/async-creatable";
 
 import { sendToBackground } from "@plasmohq/messaging";
 
 import LoadingSpinner from "~components/LoadingSpinner";
-import type {
-  Image,
-  Link,
-  LinkPayload,
-  SaveStreamPayload,
-  UpdateStreamPayload
-} from "~types";
-import { getAllStreamOptions } from "~utils/appUtils";
+import StreamSelector from "~components/StreamSelector";
+import SubmitFeedback from "~components/SubmitFeedback";
+import type { Image, SaveStreamPayload, UpdateStreamPayload } from "~types";
 
 export const config: PlasmoCSConfig = {
   matches: ["https://*/*"],
@@ -28,16 +22,29 @@ export const getStyle: PlasmoGetStyle = () => {
 
 export default function SaveImage() {
   const [imageUrl, setImageUrl] = useState(null);
+  const [sourceUrl, setSourceUrl] = useState(null);
   const [streamId, setStreamId] = useState(null);
+  const [streamTitle, setStreamTitle] = useState(null);
   const [note, setNote] = useState("");
 
   const [isSaving, setIsSaving] = useState(false);
   const divRef = useRef(null);
+
+  const [successMessage, setSuccessMessage] = useState(null);
+  const [errorMessage, setErrorMessage] = useState(null);
+
+  function clearStatusMessages() {
+    setSuccessMessage(null);
+    setErrorMessage(null);
+  }
+
   async function saveImage() {
     setIsSaving(true);
+    clearStatusMessages();
 
     const imagePayload: Image = {
       url: imageUrl,
+      sourceUrl: sourceUrl,
       note: {
         chunks: note
           .toString()
@@ -50,26 +57,30 @@ export default function SaveImage() {
       ? {
           streamId: streamId,
           image: imagePayload,
-          op: "UPDATE"
+          op: "PUT"
         }
       : {
-          title: "",
+          title: streamTitle,
           image: imagePayload,
-          op: "SAVE"
+          op: "POST"
         };
 
-    try {
-      await sendToBackground({ name: "saveItemToStream", body: payload });
-    } catch (error) {
-      console.log("Failed to save image to the stream", error);
-    } finally {
-      setIsSaving(false);
-    }
+    const response: { status: "SUCCESS" | "FAILED" } = await sendToBackground({
+      name: "saveItemToStream",
+      body: payload
+    });
+    console.log(response);
+    setIsSaving(false);
+
+    if (response.status === "SUCCESS")
+      setSuccessMessage("Image has been saved to stream");
+    else setErrorMessage("Image couldn't be saved to stream");
   }
 
   useEffect(() => {
     chrome.runtime.onMessage.addListener((message, sender) => {
       setImageUrl(message.imageUrl);
+      setSourceUrl(message.sourceUrl);
     });
   }, []);
 
@@ -83,20 +94,23 @@ export default function SaveImage() {
     <>
       {imageUrl && (
         <div
-          className="flex flex-col fixed justify-end items-center w-[400px] break-words bg-white shadow-sm p-4 rounded-md border border-gray-300 space-y-2 font-sans"
+          className="fixed flex w-[400px] flex-col items-center justify-end space-y-2 break-words rounded-md border border-gray-300 bg-white p-4 font-sans shadow-sm"
           ref={divRef}>
-          <div className="flex justify-between w-full">
-            <span className="block font-bold text-xl">Save to stream</span>
+          <div className="flex w-full justify-between">
+            <span className="block text-xl font-bold">Save to stream</span>
             <span
-              onClick={() => setImageUrl(null)}
-              className="cursor-pointer hover:bg-gray-200 rounded-full w-6 h-6 flex justify-center items-center">
+              onClick={() => {
+                setImageUrl(null);
+                clearStatusMessages();
+              }}
+              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full hover:bg-gray-200">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
                 strokeWidth="1.5"
                 stroke="currentColor"
-                className="w-5 h-5 font-semibold">
+                className="h-5 w-5 font-semibold">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -106,7 +120,7 @@ export default function SaveImage() {
             </span>
           </div>
 
-          <div className="h-[200px] overflow-auto overscroll-contain w-full rounded-md">
+          <div className="h-[200px] w-full overflow-auto overscroll-contain rounded-md">
             <img
               src={imageUrl}
               placeholder="Selected image"
@@ -114,44 +128,32 @@ export default function SaveImage() {
             />
           </div>
 
-          <AsyncCreatableSelect
-            aria-live="off"
-            className="w-full border rounded-sm border-gray-300 items-center mt-4"
-            placeholder="Search stream..."
-            loadOptions={(query) => getAllStreamOptions(query)}
-            name="stream"
-            onChange={(value) => {
-              const val = value as any;
-              setStreamId(val.id);
-            }}
-            classNames={{
-              control: () => "flex w-full justify-between divide-x",
-              valueContainer: () =>
-                "flex-1 flex items-center p-2 text-sm text-gray-700",
-              indicatorsContainer: () => "flex items-center w-8 justify-center",
-              option: (state) =>
-                `text-sm p-2 rounded-sm ${
-                  state.isFocused ? "bg-amber-800 text-white" : "text-gray-700"
-                }`,
-              noOptionsMessage: () => "text-sm text-gray-700 p-2",
-              loadingMessage: () => "text-sm italic text-gray-500 p-2",
-              placeholder: () => "text-gray-500"
-            }}
+          <StreamSelector
+            setStreamId={setStreamId}
+            setStreamTitle={setStreamTitle}
           />
 
           <textarea
             onChange={(e) => setNote(e.target.value)}
             placeholder="Add a note"
-            className="rounded-sm border border-gray-400 p-2 outline-none focus:border-2 focus:border-gray-500 w-full text-sm"></textarea>
+            className="w-full rounded-sm border border-gray-200 p-2 text-sm outline-none focus:border-2 focus:border-gray-500"></textarea>
 
-          <div className="flex items-center space-x-4 mt-8">
+          <div className="mt-8 flex items-center space-x-4">
             <button
+              disabled={
+                isSaving || !(streamId || streamTitle) || successMessage
+              }
               onClick={saveImage}
-              className="px-2 py-1 w-24 text-sm bg-amber-800 text-white rounded-full">
+              className="w-24 rounded-full bg-amber-800 px-2 py-1 text-sm text-white disabled:opacity-25">
               {isSaving ? "Saving..." : "Save"}
             </button>
             {isSaving && <LoadingSpinner />}
           </div>
+
+          <SubmitFeedback
+            successMessage={successMessage}
+            errorMessage={errorMessage}
+          />
         </div>
       )}
     </>
