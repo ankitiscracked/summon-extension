@@ -2,8 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { saveSession } from "~api";
-import { SessionFormData, sessionFormSchema } from "~types";
+import { saveSession } from "~utils/apiUtils";
 import { useFirebase } from "~utils/hooks";
 import { getSessionPayload } from "~utils/sessionUtils";
 
@@ -12,6 +11,7 @@ import SessionDetails from "./SessionDetails";
 import SubmitButton from "./SubmitButton";
 import SubmitFeedback from "./SubmitFeedback";
 import TabGroups from "./TabGroups";
+import { sessionFormSchema, type SessionFormData } from "~types/sessionTypes";
 
 export default function SessionForm() {
   const [successMessage, setSuccessMessage] = useState("");
@@ -23,8 +23,7 @@ export default function SessionForm() {
     register,
     control,
     handleSubmit,
-    watch,
-    formState: { errors }
+    formState: { errors, isValid }
   } = useForm<SessionFormData>({ resolver: zodResolver(sessionFormSchema) });
 
   const submitSession = handleSubmit(async (data) => {
@@ -58,16 +57,13 @@ export default function SessionForm() {
           <label htmlFor="miscLinksCheckbox">Choose all remaining links</label>
         </div>
         {errors.saveMiscLinks && (
-          <p className="text-xs p-1 bg-red-50 rounded-md text-red-500">
+          <p className="rounded-md bg-red-50 p-1 text-xs text-red-500">
             {errors.saveMiscLinks.message}
           </p>
         )}
 
         <SessionDetails register={register} control={control} errors={errors} />
-        <SubmitButton
-          successMessage={successMessage}
-          isSaving={isSessionSaving}
-        />
+        <SubmitButton isFormValid={isValid} isSaving={isSessionSaving} />
       </form>
 
       <SubmitFeedback

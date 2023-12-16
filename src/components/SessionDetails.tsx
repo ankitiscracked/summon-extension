@@ -2,12 +2,13 @@ import { Controller } from "react-hook-form";
 import AsyncCreatableSelect from "react-select/async-creatable";
 import { useFirebase } from "~utils/hooks";
 
-import { getAllTags } from "../api";
+import { getAllTagOptions } from "../utils/apiUtils";
 
 export default function SessionDetails({ register, control, errors }) {
   const { user } = useFirebase();
 
-  const tagLoadOptions = (inputValue: string) => getAllTags(inputValue, user);
+  const tagLoadOptions = (inputValue: string) =>
+    getAllTagOptions(inputValue, user);
 
   return (
     <div className="flex flex-col space-y-2">
@@ -21,7 +22,7 @@ export default function SessionDetails({ register, control, errors }) {
       {errors.sessionTitle && (
         <p
           role="alert"
-          className="text-xs p-1 bg-red-50 rounded-md text-red-500">
+          className="rounded-md bg-red-50 p-1 text-xs text-red-500">
           {errors.sessionTitle.message}
         </p>
       )}
@@ -42,7 +43,7 @@ export default function SessionDetails({ register, control, errors }) {
       {errors.sessionTags && (
         <p
           role="alert"
-          className="text-xs p-1 bg-red-50 rounded-md text-red-500">
+          className="rounded-md bg-red-50 p-1 text-xs text-red-500">
           {errors.sessionTags.message}
         </p>
       )}

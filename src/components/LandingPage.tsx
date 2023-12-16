@@ -2,7 +2,7 @@ import { useFirebase } from "~utils/hooks";
 import Home from "./Home";
 import LoadingSpinner from "./LoadingSpinner";
 
-export default function Landing() {
+export default function LandingPage() {
   const { isLoading, user, onLogin } = useFirebase();
 
   if (user) {

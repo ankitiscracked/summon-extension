@@ -1,5 +1,5 @@
 import summonLogo from "data-base64:~assets/Summon.png";
-import Landing from "~components/Landing";
+import LandingPage from "~components/LandingPage";
 import { useFirebase } from "~utils/hooks";
 
 import "@fontsource/inter";
@@ -10,7 +10,7 @@ function IndexPopup() {
   const { user, loggedOut } = useFirebase();
 
   if (loggedOut) {
-    return <Landing />;
+    return <LandingPage />;
   }
 
   return (
@@ -18,7 +18,7 @@ function IndexPopup() {
       {user ? (
         <Home />
       ) : (
-        <div className="flex w-96 h-[560px] items-center flex-col justify-center">
+        <div className="flex h-[560px] w-96 flex-col items-center justify-center">
           <div>
             <img
               src={summonLogo}

@@ -3,7 +3,7 @@ import type {
   TabGroupById,
   TabsByGroupId,
   TabsByHostName
-} from "~types";
+} from "~types/commonTypes";
 
 let tabGroups: TabGroup[];
 let tabsGroupedByIds: TabsByGroupId;

@@ -5,9 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { sendToBackground } from "@plasmohq/messaging";
 
 import LoadingSpinner from "~components/LoadingSpinner";
-import StreamSelector from "~components/StreamSelector";
+import StreamSelector from "~components/StreamOption";
 import SubmitFeedback from "~components/SubmitFeedback";
-import type { Image, SaveStreamPayload, UpdateStreamPayload } from "~types";
+import type {
+  Image,
+  SaveStreamPayload,
+  UpdateStreamPayload
+} from "~types/streamTypes";
 
 export const config: PlasmoCSConfig = {
   matches: ["https://*/*"],

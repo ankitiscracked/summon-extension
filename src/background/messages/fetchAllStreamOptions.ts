@@ -2,7 +2,7 @@ import { GoogleAuthProvider, signInWithCredential } from "firebase/auth";
 
 import type { PlasmoMessaging } from "@plasmohq/messaging";
 
-import { firebaseAuth as auth } from "~firebase";
+import { firebaseAuth as auth } from "~utils/authUtils";
 
 const SUMMON_API_BASE = process.env.PLASMO_PUBLIC_SUMMON_API_BASE;
 

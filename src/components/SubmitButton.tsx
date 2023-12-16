@@ -1,14 +1,14 @@
 import LoadingSpinner from "./LoadingSpinner";
 
-export default function SubmitButton({ successMessage, isSaving }) {
+export default function SubmitButton({ isFormValid, isSaving }) {
   return (
-    <div className="flex space-x-2 items-center">
+    <div className="flex items-center space-x-2">
       <button
-        disabled={!!successMessage}
+        disabled={!isFormValid || isSaving}
         type="submit"
-        className="w-16 rounded-md border py-1
-        bg-slate-500 hover:bg-slate-600 text-white
-    outline-none focus:ring-1 focus:ring-slate-400 focus:ring-offset-2
+        className="w-16 rounded-md border bg-slate-500
+        py-1 text-white outline-none
+    hover:bg-slate-600 focus:ring-1 focus:ring-slate-400 focus:ring-offset-2
     disabled:opacity-25">
         Save
       </button>

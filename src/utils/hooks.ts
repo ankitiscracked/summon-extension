@@ -14,7 +14,7 @@ import React, {
   type SetStateAction
 } from "react";
 
-import { firebaseAuth as auth } from "~firebase";
+import { firebaseAuth as auth } from "~utils/authUtils";
 
 setPersistence(auth, browserLocalPersistence);
 

@@ -7,21 +7,21 @@ import { useFirebase } from "~utils/hooks";
 export default function Header() {
   const { user, onLogout } = useFirebase();
   return (
-    <div className="flex justify-between items-center">
+    <div className="flex items-center justify-between">
       <img
         src={summonLogo}
         alt="Summon Logo"
         style={{ width: 28, height: 28 }}
       />
-      <p className="text-lg text-gray-700 font-bold">Summon</p>
+      <p className="text-lg font-bold text-gray-700">Summon</p>
 
       <DropdownMenu.Root>
         <DropdownMenu.Trigger>
-          <Avatar.Root className="focus:outline-none outline-none">
+          <Avatar.Root className="outline-none focus:outline-none">
             {user && (
               <>
                 <Avatar.Image
-                  className="h-[28px] w-[28px] rounded-full focus:outline-none outline-none"
+                  className="h-[28px] w-[28px] rounded-full outline-none focus:outline-none"
                   src={user.photoURL}
                 />
                 <Avatar.Fallback>{user.displayName}</Avatar.Fallback>
@@ -46,7 +46,7 @@ export default function Header() {
             <div className="my-2 flex flex-col space-y-2">
               <button>
                 <DropdownMenu.Item
-                  className="flex items-center space-x-2 py-1 px-2 text-sm hover:bg-gray-200 outline-none focus:outline-none"
+                  className="flex items-center space-x-2 px-2 py-1 text-sm outline-none hover:bg-gray-200 focus:outline-none"
                   onClick={onLogout}>
                   <p className="text-sm font-semibold text-gray-700">Logout</p>
                 </DropdownMenu.Item>

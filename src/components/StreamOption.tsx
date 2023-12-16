@@ -1,9 +1,9 @@
-import { useState, type Dispatch } from "react";
 import type { SetStateAction } from "react";
+import { useState, type Dispatch } from "react";
 import AsyncCreatableSelect from "react-select/async-creatable";
-import { getAllStreamOptions } from "~utils/appUtils";
+import { getAllStreamOptions } from "~utils/streamUtils";
 
-export default function StreamSelector({
+export default function StreamOption({
   setStreamId,
   setStreamTitle
 }: {

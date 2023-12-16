@@ -4,18 +4,20 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import AsyncCreatableSelect from "react-select/async-creatable";
 
-import { type LinkFormData, LinkFormSchema, type Tab } from "~types";
 import { useFirebase } from "~utils/hooks";
-import { getLinkPayload } from "~utils/sessionUtils";
+import { createLinkPayload } from "~utils/sessionUtils";
 
+import type { Tab } from "~types/commonTypes";
+import {
+  LinkFormSchema,
+  type LinkFormData,
+  type UpdateLinkMixPayload
+} from "~types/linkTypes";
 import {
   SUMMON_API_BASE,
-  getAllLinkMixes,
-  getAllStreams,
-  getAllTags,
-  getAllTopics,
+  getAllItemOptions,
   saveLink
-} from "../api";
+} from "../utils/apiUtils";
 import SubmitButton from "./SubmitButton";
 import SubmitFeedback from "./SubmitFeedback";
 
@@ -26,17 +28,18 @@ export default function LinkForm() {
   const [isSaving, setIsSaving] = useState(false);
   const { user } = useFirebase();
 
-  const { control, handleSubmit, register } = useForm<LinkFormData>({
+  const { control, handleSubmit, register, formState } = useForm<LinkFormData>({
     resolver: zodResolver(LinkFormSchema)
   });
 
   const topicLoadOptions = (inputValue: string) =>
-    getAllTopics(inputValue, user);
-  const tagLoadOptions = (inputValue: string) => getAllTags(inputValue, user);
+    getAllItemOptions(inputValue, "TOPIC", user);
+  const tagLoadOptions = (inputValue: string) =>
+    getAllItemOptions(inputValue, "TAG", user);
   const linkMixLoadOptions = (inputValue: string) =>
-    getAllLinkMixes(inputValue, user);
+    getAllItemOptions(inputValue, "LINKMIX", user);
   const streamLoadOptions = (inputValue: string) =>
-    getAllStreams(inputValue, user);
+    getAllItemOptions(inputValue, "STREAM", user);
 
   useEffect(() => {
     async function getCurrentTab() {
@@ -54,21 +57,77 @@ export default function LinkForm() {
 
   const submitLink = handleSubmit(async (data: LinkFormData) => {
     setIsSaving(true);
+    clearMessages();
+
+    console.log(data);
 
     try {
       if (data.stream) {
         await addLinkToStream(data);
+      }
+      if (data.linkMix) {
+        await addLinkToLinkMix(data);
       } else {
-        const payload = await getLinkPayload(currentTab, data);
+        const payload = await createLinkPayload(currentTab, data);
         await saveLink(payload, user);
       }
-      setSuccessMessage("Link saved successfully.");
+      setSuccessMessage("Link has been saved 🫡");
     } catch (error) {
-      setErrorMessage("Link could not be saved due to an error.");
+      setErrorMessage(
+        "Failed to save the link 🤔. Please contact ext.summon@gmail.com."
+      );
     } finally {
       setIsSaving(false);
     }
   });
+
+  async function addLinkToStream(formData: LinkFormData) {
+    if (formData.stream.id) {
+      const payload = {
+        link: await createLinkPayload(currentTab, formData)
+      };
+
+      await axios.put(
+        `${SUMMON_API_BASE}/streams/${formData.stream.id}`,
+        payload,
+        {
+
+        }
+      );
+    } else {
+      const payload = {
+        title: formData.stream.value,
+        link: await createLinkPayload(currentTab, formData)
+      };
+      await axios.post(`${SUMMON_API_BASE}/streams`, payload, {
+
+      });
+    }
+  }
+
+  async function addLinkToLinkMix(formData: LinkFormData) {
+    if (formData.linkMix.id) {
+      const payload: UpdateLinkMixPayload = {
+        link: await createLinkPayload(currentTab, formData)
+      };
+
+      await axios.put(
+        `${SUMMON_API_BASE}/linkmixes/${formData.linkMix.id}`,
+        payload,
+        {
+
+        }
+      );
+    } else {
+      const payload = {
+        title: formData.linkMix.value,
+        link: await createLinkPayload(currentTab, formData)
+      };
+      await axios.post(`${SUMMON_API_BASE}/linkmixes`, payload, {
+
+      });
+    }
+  }
 
   return (
     <>
@@ -86,7 +145,7 @@ export default function LinkForm() {
         )}
         <div className="flex flex-col space-y-2">
           <Controller
-            name="linkTopic"
+            name="topic"
             control={control}
             render={({ field }) => (
               <AsyncCreatableSelect
@@ -95,12 +154,13 @@ export default function LinkForm() {
                 placeholder="Add topic"
                 className="flex-1"
                 name="topic"
+                isClearable
               />
             )}
           />
 
           <Controller
-            name="linkTags"
+            name="tags"
             control={control}
             render={({ field }) => (
               <AsyncCreatableSelect
@@ -110,20 +170,7 @@ export default function LinkForm() {
                 className="flex-1"
                 name="tag"
                 isMulti
-              />
-            )}
-          />
-
-          <Controller
-            name="stream"
-            control={control}
-            render={({ field }) => (
-              <AsyncCreatableSelect
-                {...field}
-                placeholder="Choose stream"
-                loadOptions={streamLoadOptions}
-                className="flex-1"
-                name="stream"
+                isClearable
               />
             )}
           />
@@ -138,16 +185,32 @@ export default function LinkForm() {
                 loadOptions={linkMixLoadOptions}
                 className="flex-1"
                 name="linkMix"
+                isClearable
+              />
+            )}
+          />
+
+          <Controller
+            name="stream"
+            control={control}
+            render={({ field }) => (
+              <AsyncCreatableSelect
+                {...field}
+                placeholder="Add to stream"
+                loadOptions={streamLoadOptions}
+                className="flex-1"
+                name="stream"
+                isClearable
               />
             )}
           />
         </div>
         <textarea
-          {...register("linkNote")}
+          {...register("note")}
           placeholder="Add a note"
           className="rounded-md border border-gray-400 p-2
         outline-none focus:border-2 focus:border-gray-500"></textarea>
-        <SubmitButton successMessage={successMessage} isSaving={isSaving} />
+        <SubmitButton isFormValid={formState.isValid} isSaving={isSaving} />
       </form>
 
       <SubmitFeedback
@@ -157,27 +220,8 @@ export default function LinkForm() {
     </>
   );
 
-  async function addLinkToStream(formData: LinkFormData) {
-    if (formData.stream.id) {
-      const payload = {
-        link: await getLinkPayload(currentTab, formData)
-      };
-
-      await axios.put(
-        `${SUMMON_API_BASE}/streams/${formData.stream.id}`,
-        payload,
-        {
-
-        }
-      );
-    } else {
-      const payload = {
-        title: formData.stream.value,
-        link: await getLinkPayload(currentTab, formData)
-      };
-      await axios.post(`${SUMMON_API_BASE}/streams`, payload, {
-
-      });
-    }
+  function clearMessages() {
+    setSuccessMessage(null);
+    setErrorMessage(null);
   }
 }

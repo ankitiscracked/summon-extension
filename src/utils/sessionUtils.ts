@@ -1,18 +1,17 @@
 import type {
-  Link,
-  LinkPayload,
-  LinkFormData,
   SessionFormData,
+  SessionLink,
   SessionLinkBundle,
   SessionPayload,
-  SessionTabGroup,
-  Tab
-} from "~types";
+  SessionTabGroup
+} from "~types/sessionTypes";
 import {
   getTabGroupsGroupedByIds,
   getTabsGroupedByHostName,
   getTabsGroupedByIds
 } from "./tabUtils";
+import type { Tab } from "~types/commonTypes";
+import type { LinkFormData, LinkPayload } from "~types/linkTypes";
 
 export const getSessionTabGroups = async (formData: SessionFormData) => {
   const tabGroups = await getTabGroupsGroupedByIds();
@@ -59,7 +58,7 @@ export const getSessionLinkBundles = async (formData: SessionFormData) => {
 
 export const getMiscLinks = async (
   formData: SessionFormData
-): Promise<Link[]> => {
+): Promise<SessionLink[]> => {
   const ungroupedTabs = await chrome.tabs.query({ groupId: -1 });
 
   const miscLinks = ungroupedTabs
@@ -106,16 +105,15 @@ export const getSessionPayload = async (formData: SessionFormData) => {
   return payload;
 };
 
-export const getLinkPayload = async (tab: Tab, formData: LinkFormData) => {
+export const createLinkPayload = async (tab: Tab, formData: LinkFormData) => {
   const payload = <LinkPayload>{};
 
   payload.title = tab.title;
   payload.url = tab.url;
-  if (formData.linkTopic) payload.topic = formData.linkTopic.value;
-  if (formData.linkTags)
-    payload.tags = formData.linkTags.map((tag) => tag.value);
-  if(formData.linkMix) payload.linkMixId = formData.linkMix.id;
-  if(formData.linkNote) payload.note = formData.linkNote;
+  if (formData.topic) payload.topic = formData.topic.value;
+  if (formData.tags) payload.tags = formData.tags.map((tag) => tag.value);
+  if (formData.linkMix) payload.linkMixId = formData.linkMix.id;
+  if (formData.note) payload.note = formData.note;
 
   return payload;
 };

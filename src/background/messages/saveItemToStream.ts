@@ -6,7 +6,7 @@ import {
 
 import type { PlasmoMessaging } from "@plasmohq/messaging";
 
-import { firebaseAuth as auth } from "~firebase";
+import { firebaseAuth as auth } from "~utils/authUtils";
 import type { SaveStreamPayload, UpdateStreamPayload } from "~types";
 
 const SUMMON_API_BASE = process.env.PLASMO_PUBLIC_SUMMON_API_BASE;

@@ -9,15 +9,15 @@ export default function Home() {
     <div className="flex w-96 flex-col p-4">
       <Header />
       <Tabs.Root defaultValue="LinkForm">
-        <Tabs.List className="flex mt-4">
+        <Tabs.List className="mt-4 flex">
           <Tabs.Trigger
             value="LinkForm"
-            className="flex justify-center flex-1 p-1 text-sm data-[state=inactive]:text-gray-300 font-semibold data-[state=active]:bg-gray-100 data-[state=active]:rounded-md text-gray-700">
+            className="flex flex-1 justify-center p-1 text-sm font-semibold text-gray-700 data-[state=active]:rounded-md data-[state=active]:bg-gray-100 data-[state=inactive]:text-gray-300">
             Link
           </Tabs.Trigger>
           <Tabs.Trigger
             value="SessionForm"
-            className="flex justify-center flex-1 p-1 text-sm data-[state=inactive]:text-gray-300 font-semibold data-[state=active]:bg-gray-100 data-[state=active]:rounded-md text-gray-700">
+            className="flex flex-1 justify-center p-1 text-sm font-semibold text-gray-700 data-[state=active]:rounded-md data-[state=active]:bg-gray-100 data-[state=inactive]:text-gray-300">
             Session
           </Tabs.Trigger>
         </Tabs.List>
