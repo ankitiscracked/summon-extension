@@ -1,6 +1,6 @@
 import styleText from "data-text:~/style.css";
 import type { PlasmoCSConfig, PlasmoGetStyle } from "plasmo";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { sendToBackground } from "@plasmohq/messaging";
 
@@ -9,6 +9,7 @@ import StreamSelector from "~components/StreamOption";
 import SubmitFeedback from "~components/SubmitFeedback";
 import type { SaveStreamPayload, Snippet, UpdateStreamPayload } from "~types";
 import { useTextSelection } from "~utils/hooks";
+import { Cross2Icon } from "@radix-ui/react-icons";
 
 export const config: PlasmoCSConfig = {
   matches: ["https://*/*"],
@@ -22,9 +23,10 @@ export const getStyle: PlasmoGetStyle = () => {
 };
 
 export default function SaveTextSnippet() {
-  const divRef = useRef(null);
+  const widgetRef = useRef(null);
   const [selection, setSelection] = useState<string>(null);
-  useTextSelection(divRef, setSelection, clearStatusMessages);
+
+  useTextSelection(widgetRef, setSelection, cleanup);
 
   const [streamId, setStreamId] = useState<string>(null);
   const [streamTitle, setStreamTitle] = useState<string>(null);
@@ -34,9 +36,20 @@ export default function SaveTextSnippet() {
   const [successMessage, setSuccessMessage] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
 
+  function clearState() {
+    setStreamId(null);
+    setStreamTitle(null);
+    setNote(null);
+  }
+
   function clearStatusMessages() {
     setSuccessMessage(null);
     setErrorMessage(null);
+  }
+
+  function cleanup() {
+    clearState();
+    clearStatusMessages();
   }
 
   async function saveTextSnippet() {
@@ -85,32 +98,21 @@ export default function SaveTextSnippet() {
       {selection && (
         <div
           className="fixed right-0 flex w-[400px] flex-col items-center justify-end space-y-2 break-words rounded-md border border-gray-300 bg-white p-4 font-sans shadow-sm"
-          ref={divRef}>
+          ref={widgetRef}>
           <div className="flex w-full justify-between">
-            <span className="block text-xl font-bold">Save to stream</span>
+            <span className="block text-xl font-bold text-gray-800">
+              Save to stream
+            </span>
             <span
               onClick={() => {
-                setSelection(null);
-                clearStatusMessages();
+                cleanup();
               }}
               className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full hover:bg-gray-200">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth="1.5"
-                stroke="currentColor"
-                className="h-5 w-5">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
+              <Cross2Icon className="h-4 w-4" />
             </span>
           </div>
 
-          <div className="flex h-[200px] w-full flex-col space-y-4 overflow-auto overscroll-contain rounded-md bg-gray-100 p-2">
+          <div className="mt-2 flex h-[200px] w-full flex-col space-y-4 overflow-auto overscroll-contain rounded-md bg-gray-100 p-2">
             {selection
               ?.toString()
               .split("\n")
@@ -134,7 +136,9 @@ export default function SaveTextSnippet() {
               setNote(e.target.value);
             }}></textarea>
 
-          <div className="mt-8 flex items-center space-x-4">
+          <div
+            className="mt-4 flex items-center space-x-4"
+            style={{ marginTop: "1rem" }}>
             <button
               disabled={
                 isSaving || !(streamId || streamTitle) || successMessage

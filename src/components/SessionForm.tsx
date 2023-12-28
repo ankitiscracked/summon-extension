@@ -6,12 +6,12 @@ import { saveSession } from "~utils/apiUtils";
 import { useFirebase } from "~utils/hooks";
 import { getSessionPayload } from "~utils/sessionUtils";
 
+import { sessionFormSchema, type SessionFormData } from "~types/sessionTypes";
 import LinkBundles from "./LinkBundles";
 import SessionDetails from "./SessionDetails";
 import SubmitButton from "./SubmitButton";
 import SubmitFeedback from "./SubmitFeedback";
 import TabGroups from "./TabGroups";
-import { sessionFormSchema, type SessionFormData } from "~types/sessionTypes";
 
 export default function SessionForm() {
   const [successMessage, setSuccessMessage] = useState("");

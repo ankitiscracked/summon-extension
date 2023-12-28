@@ -7,6 +7,7 @@ import AsyncCreatableSelect from "react-select/async-creatable";
 import { useFirebase } from "~utils/hooks";
 import { createLinkPayload } from "~utils/sessionUtils";
 
+import { components } from "react-select";
 import type { Tab } from "~types/commonTypes";
 import {
   LinkFormSchema,
@@ -21,6 +22,14 @@ import {
 import SubmitButton from "./SubmitButton";
 import SubmitFeedback from "./SubmitFeedback";
 
+const CustomDropdownIndicator = (props) => {
+  return (
+    <div className="hidden">
+      <components.DropdownIndicator {...props} />
+    </div>
+  );
+};
+
 export default function LinkForm() {
   const [currentTab, setCurrentTab] = useState({} as Tab);
   const [errorMessage, setErrorMessage] = useState("");
@@ -28,9 +37,10 @@ export default function LinkForm() {
   const [isSaving, setIsSaving] = useState(false);
   const { user } = useFirebase();
 
-  const { control, handleSubmit, register, formState } = useForm<LinkFormData>({
-    resolver: zodResolver(LinkFormSchema)
-  });
+  const { control, handleSubmit, register, formState, watch } =
+    useForm<LinkFormData>({
+      resolver: zodResolver(LinkFormSchema)
+    });
 
   const topicLoadOptions = (inputValue: string) =>
     getAllItemOptions(inputValue, "TOPIC", user);
@@ -58,8 +68,6 @@ export default function LinkForm() {
   const submitLink = handleSubmit(async (data: LinkFormData) => {
     setIsSaving(true);
     clearMessages();
-
-    console.log(data);
 
     try {
       if (data.stream) {
@@ -149,12 +157,19 @@ export default function LinkForm() {
             control={control}
             render={({ field }) => (
               <AsyncCreatableSelect
+                isDisabled={
+                  Boolean(watch("stream")) || Boolean(watch("linkMix"))
+                }
                 {...field}
                 loadOptions={topicLoadOptions}
                 placeholder="Add topic"
                 className="flex-1"
                 name="topic"
                 isClearable
+                classNames={{
+                  indicatorSeparator: () => "invisible"
+                }}
+                components={{ DropdownIndicator: CustomDropdownIndicator }}
               />
             )}
           />
@@ -164,6 +179,9 @@ export default function LinkForm() {
             control={control}
             render={({ field }) => (
               <AsyncCreatableSelect
+                isDisabled={
+                  Boolean(watch("stream")) || Boolean(watch("linkMix"))
+                }
                 {...field}
                 placeholder="Add tags"
                 loadOptions={tagLoadOptions}
@@ -171,6 +189,10 @@ export default function LinkForm() {
                 name="tag"
                 isMulti
                 isClearable
+                classNames={{
+                  indicatorSeparator: () => "invisible"
+                }}
+                components={{ DropdownIndicator: CustomDropdownIndicator }}
               />
             )}
           />
@@ -180,12 +202,17 @@ export default function LinkForm() {
             control={control}
             render={({ field }) => (
               <AsyncCreatableSelect
+                isDisabled={Boolean(watch("stream"))}
                 {...field}
-                placeholder="Mix with..."
+                placeholder="Mix with"
                 loadOptions={linkMixLoadOptions}
                 className="flex-1"
                 name="linkMix"
                 isClearable
+                classNames={{
+                  indicatorSeparator: () => "invisible"
+                }}
+                components={{ DropdownIndicator: CustomDropdownIndicator }}
               />
             )}
           />
@@ -195,12 +222,18 @@ export default function LinkForm() {
             control={control}
             render={({ field }) => (
               <AsyncCreatableSelect
+                isDisabled={Boolean(watch("linkMix"))}
                 {...field}
                 placeholder="Add to stream"
                 loadOptions={streamLoadOptions}
                 className="flex-1"
                 name="stream"
                 isClearable
+                backspaceRemovesValue
+                classNames={{
+                  indicatorSeparator: () => "invisible"
+                }}
+                components={{ DropdownIndicator: CustomDropdownIndicator }}
               />
             )}
           />
@@ -210,6 +243,7 @@ export default function LinkForm() {
           placeholder="Add a note"
           className="rounded-md border border-gray-400 p-2
         outline-none focus:border-2 focus:border-gray-500"></textarea>
+
         <SubmitButton isFormValid={formState.isValid} isSaving={isSaving} />
       </form>
 

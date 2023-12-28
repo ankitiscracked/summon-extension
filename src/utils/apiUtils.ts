@@ -63,7 +63,7 @@ export const getAllTopicOptions = async (input: string, user: User) => {
     const topics = response.data as string[];
     options = topics?.map((topic) => ({ label: topic, value: topic }));
   } catch (error) {
-    console.log(error);
+    console.log("Failed to fetch all topic options");
   }
 
   return options;
@@ -80,7 +80,7 @@ export const getAllTagOptions = async (inputValue: string, user: User) => {
     const tags = response.data as string[];
     options = tags?.map((tag) => ({ label: tag, value: tag }));
   } catch (error) {
-    console.log(error);
+    console.log("Failed to fetch all tag options");
   }
 
   return options;
@@ -96,7 +96,7 @@ export const getAllLinkMixOption = async (inputValue: string, user: User) => {
     );
     options = response.data;
   } catch (error) {
-    console.log(error);
+    console.log("Failed to fetch all link mix options");
   }
 
   return options;
@@ -112,7 +112,7 @@ export const getAllStreamOptions = async (inputValue: string, user: User) => {
     );
     options = response.data;
   } catch (error) {
-    console.log(error);
+    console.log("Failed to fetch all stream options");
   }
 
   return options;

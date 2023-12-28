@@ -10,10 +10,10 @@ export interface LinkPayload {
 }
 
 export const LinkFormSchema = z.object({
-  topic: NewOptionSchema.optional(),
-  tags: z.array(NewOptionSchema).optional(),
-  linkMix: ExistingOptionSchema.optional(),
-  stream: ExistingOptionSchema.optional(),
+  topic: NewOptionSchema.nullable().or(z.undefined()),
+  tags: z.array(NewOptionSchema).nullable().or(z.undefined()),
+  linkMix: ExistingOptionSchema.nullable().or(z.undefined()),
+  stream: ExistingOptionSchema.nullable().or(z.undefined()),
   note: z.string().optional()
 });
 

@@ -71,7 +71,7 @@ export const useFirebase = () => {
 export function useTextSelection(
   divRef: React.MutableRefObject<HTMLElement>,
   setSelection: Dispatch<SetStateAction<string>>,
-  clearStatusMessages: () => void
+  cleanup: () => void
 ) {
   const mouseXWhenLastDown = useRef(null);
 
@@ -88,7 +88,7 @@ export function useTextSelection(
       setSelection(window.getSelection().toString());
     } else {
       setSelection(null);
-      clearStatusMessages();
+      cleanup();
     }
   };
 
@@ -100,7 +100,6 @@ export function useTextSelection(
     document.addEventListener("mousedown", handleMouseDown);
     document.addEventListener("mouseup", handleSelectionChange);
     return () => {
-      console.log("tearing up...");
       document.removeEventListener("mouseup", handleSelectionChange);
       document.removeEventListener("mouseup", handleMouseDown);
     };

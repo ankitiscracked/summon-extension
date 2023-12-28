@@ -6,10 +6,7 @@ export default function SubmitButton({ isFormValid, isSaving }) {
       <button
         disabled={!isFormValid || isSaving}
         type="submit"
-        className="w-16 rounded-md border bg-slate-500
-        py-1 text-white outline-none
-    hover:bg-slate-600 focus:ring-1 focus:ring-slate-400 focus:ring-offset-2
-    disabled:opacity-25">
+        className="w-20 rounded-full bg-amber-800 px-2 py-1 text-sm text-white disabled:opacity-25">
         Save
       </button>
       {isSaving && <LoadingSpinner />}

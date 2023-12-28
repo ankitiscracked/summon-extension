@@ -28,7 +28,6 @@ export default function Home() {
           <SessionForm />
         </Tabs.Content>
       </Tabs.Root>
-      <div className="mb-8 flex flex-col"></div>
     </div>
   );
 }

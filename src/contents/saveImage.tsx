@@ -12,6 +12,7 @@ import type {
   SaveStreamPayload,
   UpdateStreamPayload
 } from "~types/streamTypes";
+import { Cross2Icon } from "@radix-ui/react-icons";
 
 export const config: PlasmoCSConfig = {
   matches: ["https://*/*"],
@@ -32,14 +33,27 @@ export default function SaveImage() {
   const [note, setNote] = useState("");
 
   const [isSaving, setIsSaving] = useState(false);
-  const divRef = useRef(null);
+  const widgetRef = useRef(null);
 
   const [successMessage, setSuccessMessage] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
 
+  function clearState() {
+    setImageUrl(null);
+    setSourceUrl(null);
+    setStreamId(null);
+    setStreamTitle(null);
+    setNote(null);
+  }
+
   function clearStatusMessages() {
     setSuccessMessage(null);
     setErrorMessage(null);
+  }
+
+  function cleanup() {
+    clearState();
+    clearStatusMessages();
   }
 
   async function saveImage() {
@@ -73,7 +87,6 @@ export default function SaveImage() {
       name: "saveItemToStream",
       body: payload
     });
-    console.log(response);
     setIsSaving(false);
 
     if (response.status === "SUCCESS")
@@ -86,41 +99,36 @@ export default function SaveImage() {
       setImageUrl(message.imageUrl);
       setSourceUrl(message.sourceUrl);
     });
-  }, []);
 
-  useEffect(() => {
-    if (divRef.current) {
-      divRef.current.style.right = "0px";
-    }
-  });
+    const handleClickOutside = (event: PointerEvent) => {
+      const target = event.target as HTMLElement;
+      if (widgetRef.current && target.nodeName !== "PLASMO-CSUI") {
+        cleanup();
+      }
+    };
+
+    document.addEventListener("click", handleClickOutside, true);
+    return () => {
+      document.removeEventListener("click", handleClickOutside, true);
+    };
+  }, []);
 
   return (
     <>
       {imageUrl && (
         <div
-          className="fixed flex w-[400px] flex-col items-center justify-end space-y-2 break-words rounded-md border border-gray-300 bg-white p-4 font-sans shadow-sm"
-          ref={divRef}>
+          className="fixed right-0 flex w-[400px] flex-col items-center justify-end space-y-2 break-words rounded-md border border-gray-300 bg-white p-4 font-sans shadow-sm"
+          ref={widgetRef}>
           <div className="flex w-full justify-between">
-            <span className="block text-xl font-bold">Save to stream</span>
+            <span className="block text-xl font-bold text-gray-800">
+              Save to stream
+            </span>
             <span
               onClick={() => {
-                setImageUrl(null);
-                clearStatusMessages();
+                cleanup();
               }}
               className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full hover:bg-gray-200">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth="1.5"
-                stroke="currentColor"
-                className="h-5 w-5 font-semibold">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
+              <Cross2Icon className="h-4 w-4" />
             </span>
           </div>
 
@@ -140,9 +148,11 @@ export default function SaveImage() {
           <textarea
             onChange={(e) => setNote(e.target.value)}
             placeholder="Add a note"
-            className="w-full rounded-sm border border-gray-200 p-2 text-sm outline-none focus:border-2 focus:border-gray-500"></textarea>
+            className="mt-8 w-full rounded-sm border border-gray-200 p-2 text-sm outline-none focus:border-2 focus:border-gray-500"></textarea>
 
-          <div className="mt-8 flex items-center space-x-4">
+          <div
+            className="mt-4 flex items-center space-x-4"
+            style={{ marginTop: "1rem" }}>
             <button
               disabled={
                 isSaving || !(streamId || streamTitle) || successMessage

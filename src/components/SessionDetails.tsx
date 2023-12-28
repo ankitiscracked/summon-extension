@@ -3,6 +3,15 @@ import AsyncCreatableSelect from "react-select/async-creatable";
 import { useFirebase } from "~utils/hooks";
 
 import { getAllTagOptions } from "../utils/apiUtils";
+import { components } from "react-select";
+
+const CustomDropdownIndicator = (props) => {
+  return (
+    <div className="hidden">
+      <components.DropdownIndicator {...props} />
+    </div>
+  );
+};
 
 export default function SessionDetails({ register, control, errors }) {
   const { user } = useFirebase();
@@ -37,6 +46,10 @@ export default function SessionDetails({ register, control, errors }) {
             className="flex-1"
             name="tag"
             isMulti
+            classNames={{
+              indicatorSeparator: () => "invisible"
+            }}
+            components={{ DropdownIndicator: CustomDropdownIndicator }}
           />
         )}
       />

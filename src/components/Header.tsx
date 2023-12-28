@@ -13,7 +13,7 @@ export default function Header() {
         alt="Summon Logo"
         style={{ width: 28, height: 28 }}
       />
-      <p className="text-lg font-bold text-gray-700">Summon</p>
+      <p className="text-lg font-bold text-amber-900">Summon</p>
 
       <DropdownMenu.Root>
         <DropdownMenu.Trigger>
