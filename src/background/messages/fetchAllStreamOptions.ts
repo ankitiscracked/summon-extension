@@ -22,7 +22,7 @@ const handler: PlasmoMessaging.Handler = async (req, res) => {
 
       try {
         const response = await fetch(
-          `${SUMMON_API_BASE}/streams?query=${req.body.query}`,
+          `${SUMMON_API_BASE}/streams/options?query=${req.body.query}`,
           {
             method: "GET",
             headers: {

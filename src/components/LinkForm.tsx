@@ -72,8 +72,7 @@ export default function LinkForm() {
     try {
       if (data.stream) {
         await addLinkToStream(data);
-      }
-      if (data.linkMix) {
+      } else if (data.linkMix) {
         await addLinkToLinkMix(data);
       } else {
         const payload = await createLinkPayload(currentTab, data);

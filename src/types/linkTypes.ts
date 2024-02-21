@@ -6,7 +6,7 @@ export interface LinkPayload {
   url: string;
   topic?: string;
   tags?: string[];
-  note?: string;
+  note?: { chunks: string[] };
 }
 
 export const LinkFormSchema = z.object({

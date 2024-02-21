@@ -45,3 +45,7 @@ export interface APIResult {
 }
 
 export type OptionItemType = "STREAM" | "TOPIC" | "TAG" | "LINKMIX";
+
+export const NoteSchema = z.object({
+  chunks: z.string().array().optional()
+});

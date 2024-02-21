@@ -83,17 +83,19 @@ export const getSessionPayload = async (formData: SessionFormData) => {
   const payload = <SessionPayload>{};
   payload.title = formData.sessionTitle;
 
-  if (formData.sessionNote) payload.note = formData.sessionNote;
+  if (formData.description)
+    payload.description = { chunks: formData.description.split("\n") };
+
   if (formData.sessionTags)
     payload.tags = formData.sessionTags.map((tag) => tag.value);
 
-  if (formData.checkedTabGroups && formData.checkedTabGroups.every(Boolean)) {
+  if (formData.checkedTabGroups && formData.checkedTabGroups.some(Boolean)) {
     payload.tabGroups = await getSessionTabGroups(formData);
   }
 
   if (
     formData.checkedLinkBundles &&
-    formData.checkedLinkBundles.every(Boolean)
+    formData.checkedLinkBundles.some(Boolean)
   ) {
     payload.linkBundles = await getSessionLinkBundles(formData);
   }
@@ -112,8 +114,7 @@ export const createLinkPayload = async (tab: Tab, formData: LinkFormData) => {
   payload.url = tab.url;
   if (formData.topic) payload.topic = formData.topic.value;
   if (formData.tags) payload.tags = formData.tags.map((tag) => tag.value);
-  if (formData.linkMix) payload.linkMixId = formData.linkMix.id;
-  if (formData.note) payload.note = formData.note;
+  if (formData.note) payload.note = { chunks: formData.note.split("\n") };
 
   return payload;
 };

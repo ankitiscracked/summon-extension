@@ -41,10 +41,10 @@ function getItemApiPath(itemType: OptionItemType) {
       path = "tags";
       break;
     case "LINKMIX":
-      path = "linkmixes";
+      path = "linkmixes/options";
       break;
     case "STREAM":
-      path = "streams";
+      path = "streams/options";
       break;
     default:
       throw new Error("");

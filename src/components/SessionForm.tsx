@@ -6,7 +6,7 @@ import { saveSession } from "~utils/apiUtils";
 import { useFirebase } from "~utils/hooks";
 import { getSessionPayload } from "~utils/sessionUtils";
 
-import { sessionFormSchema, type SessionFormData } from "~types/sessionTypes";
+import { SessionFormSchema, type SessionFormData } from "~types/sessionTypes";
 import LinkBundles from "./LinkBundles";
 import SessionDetails from "./SessionDetails";
 import SubmitButton from "./SubmitButton";
@@ -24,7 +24,7 @@ export default function SessionForm() {
     control,
     handleSubmit,
     formState: { errors, isValid }
-  } = useForm<SessionFormData>({ resolver: zodResolver(sessionFormSchema) });
+  } = useForm<SessionFormData>({ resolver: zodResolver(SessionFormSchema) });
 
   const submitSession = handleSubmit(async (data) => {
     setIsSessionSaving(true);

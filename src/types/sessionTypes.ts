@@ -29,17 +29,14 @@ export interface SessionPayload {
   tabGroups?: SessionTabGroup[];
   linkBundles?: SessionLinkBundle[];
   miscLinks?: SessionLink[];
-  note?: string;
+  description?: { chunks: string[] };
 }
 
-export const sessionFormSchema = z
+export const SessionFormSchema = z
   .object({
-    sessionTitle: z
-      .string()
-      .min(3, { message: "Session title is required" })
-      .max(25),
+    sessionTitle: z.string().min(3, { message: "Session title is required" }),
     sessionTags: z.array(NewOptionSchema).optional(),
-    sessionNote: z.string().max(400).optional(),
+    description: z.string().optional(),
     saveMiscLinks: z.boolean().optional(),
     checkedTabGroups: z.array(CheckboxValueSchema).optional(),
     checkedLinkBundles: z.array(CheckboxValueSchema).optional()
@@ -49,9 +46,9 @@ export const sessionFormSchema = z
       return (
         !!data.saveMiscLinks ||
         (data.checkedTabGroups !== undefined &&
-          data.checkedTabGroups.every(Boolean)) ||
+          data.checkedTabGroups.some(Boolean)) ||
         (data.checkedLinkBundles !== undefined &&
-          data.checkedLinkBundles.every(Boolean))
+          data.checkedLinkBundles.some(Boolean))
       );
     },
     {
@@ -61,4 +58,4 @@ export const sessionFormSchema = z
     }
   );
 
-export type SessionFormData = z.infer<typeof sessionFormSchema>;
+export type SessionFormData = z.infer<typeof SessionFormSchema>;

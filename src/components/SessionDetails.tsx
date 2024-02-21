@@ -61,8 +61,8 @@ export default function SessionDetails({ register, control, errors }) {
         </p>
       )}
       <textarea
-        {...register("sessionNote")}
-        placeholder="Add a note"
+        {...register("description")}
+        placeholder="Add a description"
         className="rounded-md border border-gray-400 p-2
         outline-none focus:border-2 focus:border-gray-500"></textarea>
     </div>

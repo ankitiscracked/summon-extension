@@ -87,7 +87,6 @@ export function useTextSelection(
     if (e.clientX !== mouseXWhenLastDown.current) {
       setSelection(window.getSelection().toString());
     } else {
-      setSelection(null);
       cleanup();
     }
   };

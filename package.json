@@ -1,7 +1,7 @@
 {
   "name": "summon-extension",
   "displayName": "Summon Web Extension",
-  "version": "0.4",
+  "version": "0.6",
   "description": "Curation has never been easier",
   "author": "Ankit Singh",
   "scripts": {

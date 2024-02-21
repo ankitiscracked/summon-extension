@@ -1,15 +1,19 @@
 import styleText from "data-text:~/style.css";
 import type { PlasmoCSConfig, PlasmoGetStyle } from "plasmo";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { sendToBackground } from "@plasmohq/messaging";
 
+import { Cross2Icon } from "@radix-ui/react-icons";
 import LoadingSpinner from "~components/LoadingSpinner";
 import StreamSelector from "~components/StreamOption";
 import SubmitFeedback from "~components/SubmitFeedback";
-import type { SaveStreamPayload, Snippet, UpdateStreamPayload } from "~types";
+import type {
+  SaveStreamPayload,
+  Snippet,
+  UpdateStreamPayload
+} from "~types/streamTypes";
 import { useTextSelection } from "~utils/hooks";
-import { Cross2Icon } from "@radix-ui/react-icons";
 
 export const config: PlasmoCSConfig = {
   matches: ["https://*/*"],
@@ -37,6 +41,7 @@ export default function SaveTextSnippet() {
   const [errorMessage, setErrorMessage] = useState(null);
 
   function clearState() {
+    setSelection(null);
     setStreamId(null);
     setStreamTitle(null);
     setNote(null);
@@ -93,6 +98,7 @@ export default function SaveTextSnippet() {
     else setErrorMessage("Snippet couldn't be saved to stream");
   }
 
+  console.log(selection);
   return (
     <>
       {selection && (
