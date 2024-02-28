@@ -1,3 +1,9 @@
+@font-face {
+    font-family: 'Gambarino';
+    src: url('../assets/Gambarino-Regular.woff2') format('woff2'),
+        url('../assets/Gambarino-Regular.woff') format('woff');
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -14,4 +20,8 @@
 
 #plasmo-shadow-container .css-1f43avz-a11yText-A11yText {
     display: none;
+}
+
+.main-caption {
+    font-family: 'Gambarino', sans-serif;
 }

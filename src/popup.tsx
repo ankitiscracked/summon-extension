@@ -2,7 +2,7 @@ import summonLogo from "data-base64:~assets/Summon.png";
 import LandingPage from "~components/LandingPage";
 import { useFirebase } from "~utils/hooks";
 
-import "@fontsource/inter";
+import "@fontsource-variable/figtree";
 import Home from "~components/Home";
 import "./style.css";
 

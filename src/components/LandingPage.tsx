@@ -11,17 +11,19 @@ export default function LandingPage() {
 
   return (
     <div className="flex h-[560px] w-96 flex-col items-center justify-center">
-      <p className="text-2xl font-bold text-gray-700">
-        Batteries included bookmarking
-      </p>
-      <p className="text-xs font-semibold text-gray-400">
-        Never lose any link again
-      </p>
-      <div className="mt-8 flex items-center space-x-2">
+      <span className="text-4xl font-bold italic text-amber-900">Summon</span>
+      <span className="main-caption mt-8 text-[40px] font-bold text-amber-900 ">
+        Remix the internet
+      </span>
+      <span className="px-8 font-sans text-sm text-gray-500">
+        Summon is the fastest and funkiest way to curate and publish your
+        personal internet
+      </span>
+      <div className="mt-12 flex items-center space-x-2">
         <button
-          className="rounded-md border bg-slate-500 px-2
-        py-1 text-white outline-none
-        hover:bg-slate-600 focus:ring-1 focus:ring-slate-400 focus:ring-offset-2"
+          className="rounded-md bg-orange-100 px-4 py-1
+        text-sm font-semibold text-amber-900
+        outline-none hover:bg-amber-800 hover:text-white"
           onClick={() => onLogin()}>
           Login with Google
         </button>
