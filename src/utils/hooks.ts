@@ -15,6 +15,7 @@ import React, {
 } from "react";
 
 import { firebaseAuth as auth } from "~utils/authUtils";
+import { useStorage } from "@plasmohq/storage/hook";
 
 setPersistence(auth, browserLocalPersistence);
 
@@ -68,39 +69,23 @@ export const useFirebase = () => {
   };
 };
 
-export function useTextSelection(
-  divRef: React.MutableRefObject<HTMLElement>,
-  setSelection: Dispatch<SetStateAction<string>>,
-  cleanup: () => void
-) {
-  const mouseXWhenLastDown = useRef(null);
-
-  const handleSelectionChange = (e: MouseEvent) => {
-    const dialogRectLeft = divRef.current?.getBoundingClientRect().left;
-    const dialogRectBottom = divRef.current?.getBoundingClientRect().bottom;
-
-    // do nothing if clicked anywhere inside the dialog
-    if (e.clientX > dialogRectLeft && e.clientY < dialogRectBottom) return;
-
-    // remove the selection if clicked anywhere outside the dialog
-    // otherwise set the state to the current selected text
-    if (e.clientX !== mouseXWhenLastDown.current) {
-      setSelection(window.getSelection().toString());
-    } else {
-      cleanup();
-    }
-  };
-
-  function handleMouseDown(e: MouseEvent) {
-    mouseXWhenLastDown.current = e.clientX;
-  }
+export const useSelectedText = () => {
+  const [selectedText, setSelectedText] = useStorage("currentSelection");
 
   useEffect(() => {
-    document.addEventListener("mousedown", handleMouseDown);
-    document.addEventListener("mouseup", handleSelectionChange);
+    const handleSelectionChange = async () => {
+      console.log("selection changed");
+      const selection = window.getSelection();
+      const text = selection.toString();
+      setSelectedText(text);
+    };
+
+    document.addEventListener("selectionchange", handleSelectionChange);
+
     return () => {
-      document.removeEventListener("mouseup", handleSelectionChange);
-      document.removeEventListener("mouseup", handleMouseDown);
+      document.removeEventListener("selectionchange", handleSelectionChange);
     };
   }, []);
-}
+
+  return selectedText;
+};

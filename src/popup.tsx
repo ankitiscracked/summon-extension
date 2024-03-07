@@ -18,7 +18,7 @@ function IndexPopup() {
       {user ? (
         <Home />
       ) : (
-        <div className="flex h-[560px] w-96 flex-col items-center justify-center">
+        <div className="flex h-[500px] w-96 flex-col items-center justify-center">
           <div>
             <img
               src={summonLogo}
