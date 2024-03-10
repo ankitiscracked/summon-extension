@@ -15,7 +15,6 @@ import React, {
 } from "react";
 
 import { firebaseAuth as auth } from "~utils/authUtils";
-import { useStorage } from "@plasmohq/storage/hook";
 
 setPersistence(auth, browserLocalPersistence);
 
@@ -67,25 +66,4 @@ export const useFirebase = () => {
     onLogout,
     loggedOut
   };
-};
-
-export const useSelectedText = () => {
-  const [selectedText, setSelectedText] = useStorage("currentSelection");
-
-  useEffect(() => {
-    const handleSelectionChange = async () => {
-      console.log("selection changed");
-      const selection = window.getSelection();
-      const text = selection.toString();
-      setSelectedText(text);
-    };
-
-    document.addEventListener("selectionchange", handleSelectionChange);
-
-    return () => {
-      document.removeEventListener("selectionchange", handleSelectionChange);
-    };
-  }, []);
-
-  return selectedText;
 };

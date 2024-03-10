@@ -1,7 +1,8 @@
 import styleText from "data-text:~/style.css";
 import type { PlasmoCSConfig, PlasmoGetStyle } from "plasmo";
+import { useEffect } from "react";
 
-import { useSelectedText } from "~utils/hooks";
+import { useStorage } from "@plasmohq/storage/hook";
 
 export const config: PlasmoCSConfig = {
   matches: ["https://*/*"],
@@ -15,6 +16,20 @@ export const getStyle: PlasmoGetStyle = () => {
 };
 
 export default function SaveTextSnippet() {
-  useSelectedText();
+  const [selectedText, setSelectedText] = useStorage("currentSelection");
+
+  useEffect(() => {
+    const handleSelectionChange = async () => {
+      const selection = window.getSelection();
+      const text = selection.toString();
+      setSelectedText(text);
+    };
+
+    document.addEventListener("selectionchange", handleSelectionChange);
+
+    return () => {
+      document.removeEventListener("selectionchange", handleSelectionChange);
+    };
+  }, []);
   return <></>;
 }
